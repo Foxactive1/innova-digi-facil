@@ -14,6 +14,9 @@ Curso de digitação moderno, responsivo e gratuito, feito em **HTML, CSS e Java
 - **Desbloqueio sequencial:** a próxima lição libera com precisão de 90% ou mais.
 - **Métricas honestas em tempo real:** ppm (palavras por minuto), cpm, precisão por tecla digitada, erros e tempo. Corrigir com Backspace não apaga o erro da precisão, colar texto é bloqueado e pular exercício não conta como conclusão.
 - **Teclado virtual ABNT2** colorido por dedo, com destaque da próxima tecla (incluindo Shift e acentos) e dica de qual dedo usar.
+- **Teclado flutuante tocável no celular e tablet:** painel inferior arrastável e minimizável, sem abrir o teclado do sistema, com Shift de um toque, Caps por toque duplo, acentos mortos (´ + vogal = á), Backspace com repetição ao segurar e vibração ao tocar.
+- **Multiplataforma:** o mesmo link funciona em Android, iPhone, tablet, Windows, Mac e Linux pelo navegador, com progresso salvo no aparelho.
+- **PWA instalável:** adicione à tela inicial e use como aplicativo, com funcionamento offline depois da primeira visita. No Android, use o botão "Instalar app"; no iPhone, Compartilhar → Adicionar à Tela de Início.
 - **Progresso salvo no navegador** (`localStorage`): XP, nível, sequência de dias de prática, recorde de ppm, estrelas por lição e as teclas que você mais erra.
 - **Certificado de conclusão** ao terminar as 12 lições, com nome editável, desempenho final, data, código de verificação local e impressão/salvamento em PDF (A4 paisagem).
 - **Tema claro e escuro**, som opcional, pausa com `Esc` e layout responsivo que funciona no celular com o teclado virtual do aparelho.
