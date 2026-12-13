@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>Curso de Digitação — InNova Digi Facil</title>
+<title>Curso de Digitação — InNova Digitação</title>
 <script>
   /* Tema antes da pintura: escolha salva > preferência do sistema. */
   (function () {
@@ -294,6 +294,141 @@
   .modal-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; justify-content:flex-end; }
   .btn.solid-danger{ background:var(--err); border-color:var(--err); color:#fff; }
 
+  /* ---------- Certificado: faixa no painel ---------- */
+  .cert-strip{
+    display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; margin-top:16px;
+    background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:14px 16px;
+  }
+  .cert-strip.unlocked{ border-color:var(--blue); background:var(--target-bg); }
+  .cert-strip-icon{
+    flex:0 0 auto; width:44px; height:44px; border-radius:12px; color:#fff;
+    background:linear-gradient(145deg,var(--navy),var(--blue)); display:grid; place-items:center;
+  }
+  .cert-strip-text{ flex:1 1 220px; min-width:0; }
+  .cert-strip-text strong{ display:block; }
+  .cert-strip-text span{ color:var(--muted); font-size:.9rem; }
+
+  /* ---------- Certificado: destaque no resultado ---------- */
+  .cert-unlock{
+    display:none; margin-top:16px; border-radius:12px; padding:16px; color:#fff;
+    background:linear-gradient(145deg,var(--navy),var(--blue));
+  }
+  .cert-unlock.show{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
+  .cert-unlock p{ margin:0; flex:1 1 240px; }
+  .cert-unlock .btn{ background:#fff; border-color:#fff; color:var(--navy); }
+
+  /* ---------- Certificado: janela e prévia ---------- */
+  .cert-backdrop{ overflow-y:auto; align-items:flex-start; }
+  .cert-dialog{
+    background:var(--card); color:var(--text); border-radius:16px; width:100%;
+    max-width:980px; margin:auto; padding:22px; box-shadow:var(--shadow);
+  }
+  .cert-dialog-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  .cert-dialog-head h3{ margin:0; font-size:1.25rem; }
+  .cert-name-row{ margin:16px 0 18px; }
+  .cert-name-row label{ display:block; font-weight:700; margin-bottom:7px; font-size:.95rem; }
+  #cert-name-input{
+    width:100%; min-height:52px; border-radius:12px; border:2px solid var(--border);
+    background:var(--card-2); color:var(--text); padding:11px 15px; font-size:1.05rem;
+  }
+  #cert-name-input:focus{ border-color:var(--blue); outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.28); }
+  #cert-name-input[aria-invalid="true"]{ border-color:var(--err); }
+  .cert-name-hint{ margin:7px 0 0; color:var(--muted); font-size:.88rem; }
+  .cert-name-error{ margin:6px 0 0; color:var(--err); font-weight:700; font-size:.92rem; min-height:1.35em; }
+  .cert-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .cert-note{ margin:12px 0 0; color:var(--muted); font-size:.86rem; }
+
+  /* O certificado escala com a largura do contêiner (cqw),
+     mantendo a proporção paisagem A4 em qualquer tela. */
+  .cert-scale{ container-type:inline-size; }
+  .certificate{
+    position:relative; width:100%; aspect-ratio:297 / 210; overflow:hidden;
+    background:#FFFFFF; color:#16233C; border:1px solid #D3DEEE; border-radius:10px;
+    box-shadow:var(--shadow); padding:4.2cqw 6cqw; line-height:1.35;
+    display:flex; flex-direction:column; text-align:center;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .certificate::before{
+    content:""; position:absolute; inset:2.1cqw; border:.45cqw solid var(--navy);
+    pointer-events:none;
+  }
+  .certificate::after{
+    content:""; position:absolute; inset:3cqw; border:.18cqw solid var(--blue);
+    pointer-events:none;
+  }
+  .cert-topbar{
+    position:absolute; top:0; left:0; right:0; height:1.5cqw;
+    background:linear-gradient(90deg,var(--navy),var(--blue));
+  }
+  .cert-brand-row{
+    display:flex; justify-content:space-between; align-items:center; gap:3cqw;
+    text-align:left;
+  }
+  .cert-brand{ display:flex; align-items:center; gap:1.8cqw; min-width:0; }
+  .cert-brand-mark{
+    flex:0 0 auto; width:5.6cqw; height:5.6cqw; border-radius:1.5cqw; color:#fff;
+    background:linear-gradient(145deg,var(--navy),var(--blue)); display:grid; place-items:center;
+  }
+  .cert-brand-mark svg{ width:68%; height:68%; }
+  .cert-brand-name{ font-size:2.7cqw; font-weight:800; color:var(--navy); line-height:1.15; }
+  .cert-brand-sub{ font-size:1.75cqw; color:#4E6079; line-height:1.3; }
+  .cert-seal{
+    flex:0 0 auto; width:9cqw; height:9cqw; border-radius:50%;
+    border:.4cqw dashed var(--blue); outline:.22cqw solid #BFDBFE; outline-offset:-1.5cqw;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    color:var(--navy); transform:rotate(-8deg); background:#EFF6FF;
+  }
+  .cert-seal strong{ font-size:3cqw; line-height:1; }
+  .cert-seal span{ font-size:1.6cqw; font-weight:700; color:#4E6079; }
+  .cert-title{
+    margin:1.1cqw 0 0; font-family:Georgia,"Times New Roman",serif;
+    font-size:5.2cqw; line-height:1.12; color:var(--navy); font-weight:700;
+  }
+  .cert-ornament{ display:flex; align-items:center; justify-content:center; gap:1.6cqw; margin-top:1.1cqw; }
+  .cert-ornament i{ display:block; width:17cqw; height:.28cqw; background:linear-gradient(90deg,transparent,var(--blue)); }
+  .cert-ornament i:last-child{ background:linear-gradient(90deg,var(--blue),transparent); }
+  .cert-ornament b{ display:block; width:1.2cqw; height:1.2cqw; background:var(--blue); transform:rotate(45deg); }
+  .cert-certifies{ margin:1.2cqw 0 0; font-size:2.2cqw; line-height:1.3; color:#4E6079; }
+  .cert-student{
+    margin:.2cqw auto 0; max-width:92%; padding-bottom:.6cqw;
+    font-family:Georgia,"Times New Roman",serif; font-size:4.6cqw; font-weight:700;
+    line-height:1.15; color:var(--navy); overflow-wrap:anywhere;
+    border-bottom:.32cqw solid #BFDBFE; min-height:1.35em;
+  }
+  .cert-student.placeholder{ color:#8AA0BC; font-style:italic; font-weight:400; }
+  .cert-body{
+    margin:1.3cqw auto 0; max-width:86cqw; font-size:2.3cqw; line-height:1.45; color:#33415C;
+  }
+  .cert-body strong{ color:var(--navy); }
+  .cert-stats{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:2cqw;
+    margin-top:auto; padding-top:1.7cqw;
+  }
+  .cert-stat{
+    background:#F2F6FC; border:1px solid #D3DEEE; border-radius:1.5cqw;
+    padding:1.15cqw .8cqw; min-width:0;
+  }
+  .cert-stat .v{ font-size:2.85cqw; letter-spacing:-.01em; font-weight:800; color:var(--navy); line-height:1.15; overflow-wrap:anywhere; }
+  .cert-stat .l{ font-size:1.5cqw; font-weight:700; color:#4E6079; margin-top:.35cqw; line-height:1.25; }
+  .cert-footer{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:4cqw;
+    margin-top:1.9cqw; text-align:left;
+  }
+  .cert-signature{ min-width:0; }
+  .cert-signature .script{
+    font-family:Georgia,"Times New Roman",serif; font-style:italic;
+    font-size:2.45cqw; color:var(--navy); line-height:1.2; overflow-wrap:anywhere;
+  }
+  .cert-signature .line{ border-top:.26cqw solid var(--navy); margin-top:.65cqw; padding-top:.55cqw; width:36cqw; max-width:100%; }
+  .cert-signature .who{ font-size:1.65cqw; color:#4E6079; line-height:1.3; }
+  .cert-code{ text-align:right; flex:0 0 auto; }
+  .cert-code .l{ font-size:1.45cqw; font-weight:700; letter-spacing:.05em; color:#4E6079; }
+  .cert-code .v{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:2.05cqw;
+    font-weight:800; color:var(--navy); margin-top:.3cqw; line-height:1.25;
+  }
+  .cert-code .note{ font-size:1.45cqw; color:#4E6079; margin-top:.3cqw; line-height:1.3; }
+
   /* ---------- Responsivo ---------- */
   @media (max-width:1023px){
     .layout{ grid-template-columns:minmax(0,1fr); }
@@ -322,10 +457,35 @@
     .brand-mark{ width:46px; height:46px; }
     .top-actions .btn{ flex:1 1 auto; justify-content:center; }
     .lesson-controls .btn, .result-actions .btn{ flex:1 1 auto; justify-content:center; }
+    .cert-dialog{ padding:16px 12px; }
+    .cert-actions .btn{ flex:1 1 auto; justify-content:center; }
+    .cert-strip .btn{ flex:1 1 auto; justify-content:center; }
   }
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
     .key.next{ transform:none; }
+  }
+
+  /* ---------- Impressão: só o certificado, A4 paisagem ---------- */
+  @media print{
+    @page{ size:A4 landscape; margin:0; }
+    body{ background:#fff; padding:0; }
+    body:has(#cert-modal.show) > .wrap,
+    body:has(#cert-modal.show) > #reset-modal{ display:none !important; }
+    #cert-modal:not(.show){ display:none !important; }
+    #cert-modal.show{
+      position:static; display:block; background:none; padding:0; overflow:visible;
+    }
+    .cert-dialog{
+      width:297mm; height:210mm; max-width:none; margin:0; padding:0;
+      border-radius:0; box-shadow:none; background:#fff;
+    }
+    .cert-dialog > *:not(.cert-scale){ display:none !important; }
+    .cert-scale{ width:297mm; height:210mm; }
+    .certificate{
+      width:297mm; height:210mm; aspect-ratio:auto;
+      border:none; border-radius:0; box-shadow:none;
+    }
   }
 </style>
 </head>
@@ -396,6 +556,17 @@
         <div id="overall-fill"></div>
       </div>
     </div>
+    <div class="cert-strip" id="cert-strip">
+      <div class="cert-strip-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-2 7 5.5-3 5.5 3-2-7"/><path d="m9.5 9 2 2 3.5-3.5"/></svg>
+      </div>
+      <div class="cert-strip-text">
+        <strong>Meu certificado</strong>
+        <span id="cert-status">Certificado: 0/12 lições — conclua todas com pelo menos 90% de precisão para desbloquear.</span>
+      </div>
+      <button type="button" class="btn primary" id="cert-open-btn" disabled>Ver certificado</button>
+    </div>
+    <p class="sr-only" id="cert-announce" aria-live="polite"></p>
   </section>
 
   <div class="layout">
@@ -481,6 +652,10 @@
           <h4>Treine estas teclas</h4>
           <div id="r-error-keys"></div>
         </div>
+        <div class="cert-unlock" id="cert-unlock">
+          <p id="cert-unlock-text"><strong>Certificado desbloqueado!</strong> Você concluiu as 12 lições do curso. Gere o seu certificado com o seu nome, para imprimir, salvar em PDF ou baixar como imagem.</p>
+          <button type="button" class="btn" id="result-cert-btn">Abrir meu certificado</button>
+        </div>
         <div class="result-actions">
           <button type="button" class="btn" id="retry-btn">Refazer lição</button>
           <button type="button" class="btn primary" id="next-lesson-btn">Próxima lição</button>
@@ -530,7 +705,7 @@
       </li>
       <li>
         <strong>Progresso salvo no navegador</strong>
-        <p>XP, estrelas, recordes e lições liberadas ficam salvos neste navegador. Refazer uma lição só rende o XP que passar do seu melhor resultado nela.</p>
+        <p>XP, estrelas, recordes e lições liberadas ficam salvos neste navegador. Refazer uma lição só rende o XP que passar do seu melhor resultado nela. Ao concluir as 12 lições, o certificado é desbloqueado para imprimir, salvar em PDF ou baixar como imagem.</p>
       </li>
       <li>
         <strong>Meta: 40+ ppm com 95%+</strong>
@@ -546,11 +721,103 @@
 <div class="modal-backdrop" id="reset-modal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-describedby="reset-modal-desc">
     <h3 id="reset-modal-title">Zerar todo o progresso?</h3>
-    <p id="reset-modal-desc">XP, nível, sequência, estrelas, recordes e lições liberadas serão apagados e o curso volta para a lição 1. O tema e o som continuam como estão. Isso não pode ser desfeito.</p>
+    <p id="reset-modal-desc">XP, nível, sequência, estrelas, recordes, lições liberadas e o certificado (nome e data de conclusão) serão apagados e o curso volta para a lição 1. O tema e o som continuam como estão. Isso não pode ser desfeito.</p>
     <div class="modal-actions">
       <button type="button" class="btn" id="reset-cancel">Cancelar</button>
       <button type="button" class="btn solid-danger" id="reset-confirm">Sim, zerar progresso</button>
     </div>
+  </div>
+</div>
+
+<!-- Certificado de conclusão -->
+<div class="modal-backdrop cert-backdrop" id="cert-modal">
+  <div class="cert-dialog" role="dialog" aria-modal="true" aria-labelledby="cert-dialog-title">
+    <div class="cert-dialog-head">
+      <h3 id="cert-dialog-title">Meu certificado</h3>
+      <button type="button" class="btn" id="cert-close-btn" aria-label="Fechar certificado e voltar ao curso">Fechar</button>
+    </div>
+
+    <div class="cert-name-row">
+      <label for="cert-name-input">Nome do aluno</label>
+      <input id="cert-name-input" type="text" autocomplete="name" maxlength="80"
+             placeholder="Nome completo para o certificado"
+             aria-describedby="cert-name-hint cert-name-error" />
+      <p class="cert-name-hint" id="cert-name-hint">É o nome que aparece no certificado. Fica salvo neste navegador e você pode corrigir quando quiser.</p>
+      <p class="cert-name-error" id="cert-name-error" aria-live="polite"></p>
+    </div>
+
+    <div class="cert-scale">
+      <div class="certificate" id="certificate">
+        <div class="cert-topbar" aria-hidden="true"></div>
+        <div class="cert-brand-row">
+          <div class="cert-brand">
+            <div class="cert-brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                <rect x="2" y="6" width="20" height="12" rx="2.5"/>
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="cert-brand-name">InNova Digitação</div>
+              <div class="cert-brand-sub">InNovaIdeia Assessoria em Tecnologia</div>
+            </div>
+          </div>
+          <div class="cert-seal" aria-hidden="true">
+            <strong>12</strong>
+            <span>lições</span>
+          </div>
+        </div>
+
+        <h4 class="cert-title">Certificado de Conclusão</h4>
+        <div class="cert-ornament" aria-hidden="true"><i></i><b></b><i></i></div>
+        <p class="cert-certifies">Certificamos que</p>
+        <p class="cert-student placeholder" id="cert-student-name">Seu nome completo</p>
+        <p class="cert-body">
+          concluiu o curso de digitação <strong>InNova Digitação</strong>, com
+          <strong>12 lições · 48 exercícios</strong>, atingindo pelo menos 90% de precisão
+          em cada lição e dominando o teclado ABNT2 sem olhar para as teclas.
+        </p>
+
+        <div class="cert-stats">
+          <div class="cert-stat">
+            <div class="v" id="cert-stat-wpm">—</div>
+            <div class="l">Teste final (lição 12)</div>
+          </div>
+          <div class="cert-stat">
+            <div class="v" id="cert-stat-acc">—</div>
+            <div class="l">Precisão no teste final</div>
+          </div>
+          <div class="cert-stat">
+            <div class="v" id="cert-stat-xp">—</div>
+            <div class="l">XP total do curso</div>
+          </div>
+          <div class="cert-stat">
+            <div class="v" id="cert-stat-date">—</div>
+            <div class="l">Data de conclusão</div>
+          </div>
+        </div>
+
+        <div class="cert-footer">
+          <div class="cert-signature">
+            <div class="script">InNovaIdeia Assessoria em Tecnologia</div>
+            <div class="line"></div>
+            <div class="who">InNova Digitação · curso de digitação ABNT2</div>
+          </div>
+          <div class="cert-code">
+            <div class="l">CÓDIGO DE VERIFICAÇÃO LOCAL</div>
+            <div class="v" id="cert-code-value">—</div>
+            <div class="note">Gerado localmente, sem registro oficial.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cert-actions">
+      <button type="button" class="btn primary" id="cert-print-btn">Imprimir / salvar em PDF</button>
+      <button type="button" class="btn" id="cert-download-btn">Baixar como imagem (PNG)</button>
+      <button type="button" class="btn" id="cert-back-btn">Voltar ao curso</button>
+    </div>
+    <p class="cert-note">A impressão sai só com o certificado, em A4 paisagem. Se a janela de impressão não abrir neste aparelho, use a opção “Imprimir” do navegador com o certificado aberto — ou baixe a imagem PNG.</p>
   </div>
 </div>
 
@@ -714,6 +981,7 @@ function defaultStore() {
     theme: null, sound: false, hideKeyboard: false,
     xp: 0, streak: 0, lastPractice: null, bestWpm: 0,
     totalCorrectKeys: 0, totalKeys: 0,
+    studentName: '', certificateDate: null, /* data ISO da 1ª conclusão completa */
     lessons: {} /* id -> {bestAcc, bestWpm, bestXp, stars, attempts} */
   };
 }
@@ -762,7 +1030,17 @@ var els = {
   rTime: $('r-time'), rXp: $('r-xp'), rErrorKeys: $('r-error-keys'),
   retryBtn: $('retry-btn'), nextLessonBtn: $('next-lesson-btn'),
   kbToggle: $('kb-toggle'), kbWrap: $('keyboard-wrap'), keyboard: $('keyboard'),
-  modal: $('reset-modal'), modalCancel: $('reset-cancel'), modalConfirm: $('reset-confirm')
+  modal: $('reset-modal'), modalCancel: $('reset-cancel'), modalConfirm: $('reset-confirm'),
+  certStrip: $('cert-strip'), certStatus: $('cert-status'), certOpenBtn: $('cert-open-btn'),
+  certAnnounce: $('cert-announce'),
+  certUnlock: $('cert-unlock'), certUnlockText: $('cert-unlock-text'), resultCertBtn: $('result-cert-btn'),
+  certModal: $('cert-modal'), certCloseBtn: $('cert-close-btn'), certBackBtn: $('cert-back-btn'),
+  certNameInput: $('cert-name-input'), certNameError: $('cert-name-error'),
+  certStudentName: $('cert-student-name'),
+  certStatWpm: $('cert-stat-wpm'), certStatAcc: $('cert-stat-acc'),
+  certStatXp: $('cert-stat-xp'), certStatDate: $('cert-stat-date'),
+  certCodeValue: $('cert-code-value'),
+  certPrintBtn: $('cert-print-btn'), certDownloadBtn: $('cert-download-btn')
 };
 
 /* ============================================================
@@ -1011,6 +1289,94 @@ function isUnlocked(id) {
   return id === 0 || lessonRecord(id - 1).bestAcc >= 90;
 }
 function isCompleted(id) { return lessonRecord(id).bestAcc >= 90; }
+function completedCount() {
+  var count = 0;
+  for (var i = 0; i < LESSONS.length; i++) if (isCompleted(i)) count++;
+  return count;
+}
+function courseComplete() { return completedCount() === LESSONS.length; }
+
+/* ============================================================
+   Certificado de conclusão
+   ============================================================ */
+function todayISO() {
+  var d = new Date();
+  var m = d.getMonth() + 1, day = d.getDate();
+  return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+}
+var MONTH_NAMES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+  'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function formatCertDateLong(iso) {
+  if (!iso) return '—';
+  var parts = iso.split('-');
+  if (parts.length !== 3) return iso;
+  return parseInt(parts[2], 10) + ' de ' + MONTH_NAMES[parseInt(parts[1], 10) - 1] + ' de ' + parts[0];
+}
+function formatCertDateShort(iso) {
+  if (!iso) return '—';
+  var parts = iso.split('-');
+  if (parts.length !== 3) return iso;
+  return parts[2] + '/' + parts[1] + '/' + parts[0];
+}
+/* Código determinístico gerado localmente a partir dos dados do
+   certificado (nome, data, XP e recordes). Não é registro oficial:
+   serve para conferir se os números impressos batem com o progresso
+   salvo neste navegador. */
+function verificationCode(data) {
+  var seedText = [data.name.toLowerCase(), data.dateISO || '', data.xp];
+  for (var i = 0; i < LESSONS.length; i++) {
+    var r = lessonRecord(i);
+    seedText.push(r.bestAcc + ':' + r.bestWpm);
+  }
+  var text = seedText.join('|');
+  function hash(str, seed) {
+    var h = seed >>> 0;
+    for (var j = 0; j < str.length; j++) {
+      h ^= str.charCodeAt(j);
+      h = Math.imul(h, 16777619);
+    }
+    var out = (h >>> 0).toString(36).toUpperCase();
+    while (out.length < 4) out = '0' + out;
+    return out.slice(0, 4);
+  }
+  return 'IND-' + hash(text, 2166136261) + '-' + hash(text + '#2', 42424242) +
+    '-' + hash(text + '#3', 987654321);
+}
+function certData() {
+  var finalRecord = lessonRecord(LESSONS.length - 1);
+  var data = {
+    name: (store.studentName || '').trim(),
+    wpm: finalRecord.bestWpm || 0,
+    accuracy: finalRecord.bestAcc || 0,
+    xp: store.xp,
+    dateISO: store.certificateDate
+  };
+  data.code = verificationCode(data);
+  return data;
+}
+function renderCertStrip() {
+  var count = completedCount();
+  var unlocked = count === LESSONS.length;
+  els.certStrip.classList.toggle('unlocked', unlocked);
+  els.certOpenBtn.disabled = !unlocked;
+  els.certStatus.textContent = unlocked
+    ? 'Certificado desbloqueado' +
+      (store.certificateDate ? ' em ' + formatCertDateLong(store.certificateDate) : '') +
+      ' — gere o seu com nome, para imprimir ou baixar.'
+    : 'Certificado: ' + count + '/' + LESSONS.length +
+      ' lições — conclua todas com pelo menos 90% de precisão para desbloquear.';
+}
+function renderCertificate() {
+  var data = certData();
+  /* Nome sempre via textContent: sem injeção de HTML. */
+  els.certStudentName.textContent = data.name || 'Seu nome completo';
+  els.certStudentName.classList.toggle('placeholder', !data.name);
+  els.certStatWpm.textContent = data.wpm > 0 ? data.wpm + ' ppm' : '—';
+  els.certStatAcc.textContent = data.accuracy > 0 ? data.accuracy + '%' : '—';
+  els.certStatXp.textContent = data.xp + ' XP';
+  els.certStatDate.textContent = formatCertDateShort(data.dateISO);
+  els.certCodeValue.textContent = data.code;
+}
 
 function renderProgressPanel() {
   var xpPerLevel = 200;
@@ -1023,8 +1389,7 @@ function renderProgressPanel() {
 
   els.statStreak.textContent = effectiveStreak() + (effectiveStreak() === 1 ? ' dia' : ' dias');
 
-  var completed = 0;
-  for (var i = 0; i < LESSONS.length; i++) if (isCompleted(i)) completed++;
+  var completed = completedCount();
   els.statLessons.textContent = completed + '/' + LESSONS.length;
   var pct = Math.round((completed / LESSONS.length) * 100);
   els.overallText.textContent = completed + ' de ' + LESSONS.length + ' lições · ' + pct + '%';
@@ -1034,6 +1399,9 @@ function renderProgressPanel() {
   els.statBest.textContent = store.bestWpm > 0 ? store.bestWpm : '—';
   els.statAvgAcc.textContent = store.totalKeys > 0
     ? Math.round((store.totalCorrectKeys / store.totalKeys) * 100) + '%' : '—';
+
+  renderCertStrip();
+  renderCertificate();
 }
 
 function renderTrail() {
@@ -1321,6 +1689,7 @@ function finishLesson() {
   var record = lessonRecord(state.lessonId);
   var previousBestXp = record.bestXp || 0;
   var wasCompleted = (record.bestAcc || 0) >= 90;
+  var wasCourseComplete = courseComplete();
 
   /* XP só com precisão >= 90% e sem farming: credita apenas a
      diferença sobre o melhor XP já obtido nesta lição. */
@@ -1342,6 +1711,11 @@ function finishLesson() {
   store.totalCorrectKeys += state.correctKeys;
   if (passed) store.bestWpm = Math.max(store.bestWpm, m.wpm);
   registerPracticeDay();
+
+  /* Certificado: a data é a da primeira conclusão completa e nunca
+     muda ao refazer lições (os números, sim, acompanham os recordes). */
+  var newlyUnlocked = !wasCourseComplete && courseComplete();
+  if (courseComplete() && !store.certificateDate) store.certificateDate = todayISO();
   saveStore();
 
   renderProgressPanel();
@@ -1349,11 +1723,15 @@ function finishLesson() {
   renderTarget();
   renderStats();
   syncInput();
-  showResult(m, stars, xpPotential, xpGained, passed, wasCompleted);
+  showResult(m, stars, xpPotential, xpGained, passed, wasCompleted, newlyUnlocked);
+  if (newlyUnlocked) {
+    els.certAnnounce.textContent =
+      'Certificado desbloqueado! Você concluiu as 12 lições. Abra “Meu certificado” para gerar o seu.';
+  }
   if (passed) soundFinish();
 }
 
-function showResult(m, stars, xpPotential, xpGained, passed, wasCompleted) {
+function showResult(m, stars, xpPotential, xpGained, passed, wasCompleted, newlyUnlocked) {
   var l = lesson();
   var isLast = state.lessonId === LESSONS.length - 1;
   var nextUnlocked = !isLast && isUnlocked(state.lessonId + 1);
@@ -1422,6 +1800,17 @@ function showResult(m, stars, xpPotential, xpGained, passed, wasCompleted) {
 
   els.nextLessonBtn.disabled = !nextUnlocked;
   els.nextLessonBtn.textContent = isLast ? 'Curso concluído' : 'Próxima lição';
+
+  /* Destaque do certificado ao concluir a lição 12 (e nas refações,
+     enquanto o curso seguir completo). */
+  var showCertBanner = isLast && courseComplete();
+  els.certUnlock.classList.toggle('show', showCertBanner);
+  if (showCertBanner) {
+    els.certUnlockText.innerHTML = newlyUnlocked
+      ? '<strong>Certificado desbloqueado!</strong> Você concluiu as 12 lições do curso. Gere o seu certificado com o seu nome, para imprimir, salvar em PDF ou baixar como imagem.'
+      : '<strong>Seu certificado está disponível.</strong> Os números dele acompanham os seus melhores resultados — a data de conclusão continua a original.';
+  }
+
   els.result.classList.add('show');
 
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1554,6 +1943,255 @@ els.kbToggle.addEventListener('click', function () {
   applyKeyboardUI();
 });
 
+/* Certificado: abrir, fechar, nome, imprimir e baixar */
+var lastFocusedBeforeCert = null;
+function openCertificate(opener) {
+  if (!courseComplete()) return; /* sem certificado parcial */
+  lastFocusedBeforeCert = opener || document.activeElement;
+  els.certNameInput.value = store.studentName || '';
+  els.certNameError.textContent = '';
+  els.certNameInput.removeAttribute('aria-invalid');
+  renderCertificate();
+  els.certModal.classList.add('show');
+  els.certModal.scrollTop = 0;
+  if ((store.studentName || '').trim().length >= 3) els.certPrintBtn.focus({ preventScroll: true });
+  else els.certNameInput.focus({ preventScroll: true });
+}
+function closeCertificate() {
+  els.certModal.classList.remove('show');
+  if (lastFocusedBeforeCert) lastFocusedBeforeCert.focus();
+}
+els.certOpenBtn.addEventListener('click', function () { openCertificate(els.certOpenBtn); });
+els.resultCertBtn.addEventListener('click', function () { openCertificate(els.resultCertBtn); });
+els.certCloseBtn.addEventListener('click', closeCertificate);
+els.certBackBtn.addEventListener('click', closeCertificate);
+els.certModal.addEventListener('click', function (e) { if (e.target === els.certModal) closeCertificate(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && els.certModal.classList.contains('show')) closeCertificate();
+});
+
+els.certNameInput.addEventListener('input', function () {
+  store.studentName = els.certNameInput.value;
+  saveStore();
+  if (store.studentName.trim().length >= 3) {
+    els.certNameError.textContent = '';
+    els.certNameInput.removeAttribute('aria-invalid');
+  }
+  renderCertificate();
+});
+function validateCertName() {
+  var name = (store.studentName || '').trim();
+  if (name.length >= 3) return true;
+  els.certNameError.textContent =
+    'Informe o nome completo (pelo menos 3 caracteres) para gerar o certificado.';
+  els.certNameInput.setAttribute('aria-invalid', 'true');
+  els.certNameInput.focus();
+  return false;
+}
+els.certPrintBtn.addEventListener('click', function () {
+  if (!validateCertName()) return;
+  renderCertificate();
+  try { window.print(); } catch (e) { /* o CSS de impressão continua valendo pelo navegador */ }
+});
+els.certDownloadBtn.addEventListener('click', function () {
+  if (!validateCertName()) return;
+  downloadCertificatePNG();
+});
+
+/* Certificado como imagem PNG, desenhado em canvas (sem bibliotecas).
+   Mesma identidade da prévia: A4 paisagem em 1754×1240. */
+function downloadCertificatePNG() {
+  var data = certData();
+  var W = 1754, H = 1240;
+  var canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+  var navy = '#1B2A4A', blue = '#2563EB', muted = '#4E6079', ink = '#33415C';
+
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fitFont(text, weight, size, family, maxWidth) {
+    var s = size;
+    ctx.font = weight + ' ' + s + 'px ' + family;
+    while (ctx.measureText(text).width > maxWidth && s > 20) {
+      s -= 4;
+      ctx.font = weight + ' ' + s + 'px ' + family;
+    }
+    return s;
+  }
+
+  /* Fundo, barra superior e moldura dupla */
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, W, H);
+  var grad = ctx.createLinearGradient(0, 0, W, 0);
+  grad.addColorStop(0, navy); grad.addColorStop(1, blue);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, 26);
+  ctx.strokeStyle = navy; ctx.lineWidth = 8;
+  ctx.strokeRect(38, 38, W - 76, H - 76);
+  ctx.strokeStyle = blue; ctx.lineWidth = 3;
+  ctx.strokeRect(56, 56, W - 112, H - 112);
+
+  /* Marca */
+  var markGrad = ctx.createLinearGradient(110, 92, 202, 184);
+  markGrad.addColorStop(0, navy); markGrad.addColorStop(1, blue);
+  ctx.fillStyle = markGrad;
+  roundRect(110, 92, 92, 92, 20); ctx.fill();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5;
+  roundRect(126, 116, 60, 44, 8); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF';
+  [138, 150, 162, 174].forEach(function (x) {
+    ctx.beginPath(); ctx.arc(x, 131, 3.4, 0, Math.PI * 2); ctx.fill();
+  });
+  roundRect(144, 146, 24, 5, 2.5); ctx.fill();
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = navy;
+  ctx.font = '800 46px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('InNova Digitação', 228, 136);
+  ctx.fillStyle = muted;
+  ctx.font = '400 29px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('InNovaIdeia Assessoria em Tecnologia', 228, 178);
+
+  /* Selo */
+  ctx.save();
+  ctx.translate(W - 196, 140);
+  ctx.rotate(-8 * Math.PI / 180);
+  ctx.fillStyle = '#EFF6FF';
+  ctx.beginPath(); ctx.arc(0, 0, 84, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = blue; ctx.lineWidth = 5;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath(); ctx.arc(0, 0, 84, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#BFDBFE'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(0, 0, 66, 0, Math.PI * 2); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = navy;
+  ctx.font = '800 54px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('12', 0, 12);
+  ctx.fillStyle = muted;
+  ctx.font = '700 27px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('lições', 0, 46);
+  ctx.restore();
+
+  /* Título e ornamento */
+  ctx.textAlign = 'center';
+  ctx.fillStyle = navy;
+  ctx.font = '700 96px Georgia, "Times New Roman", serif';
+  ctx.fillText('Certificado de Conclusão', W / 2, 332);
+  var lineGradL = ctx.createLinearGradient(W / 2 - 320, 0, W / 2 - 36, 0);
+  lineGradL.addColorStop(0, 'rgba(37,99,235,0)'); lineGradL.addColorStop(1, blue);
+  ctx.fillStyle = lineGradL;
+  ctx.fillRect(W / 2 - 320, 374, 284, 5);
+  var lineGradR = ctx.createLinearGradient(W / 2 + 36, 0, W / 2 + 320, 0);
+  lineGradR.addColorStop(0, blue); lineGradR.addColorStop(1, 'rgba(37,99,235,0)');
+  ctx.fillStyle = lineGradR;
+  ctx.fillRect(W / 2 + 36, 374, 284, 5);
+  ctx.save();
+  ctx.translate(W / 2, 376);
+  ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = blue;
+  ctx.fillRect(-11, -11, 22, 22);
+  ctx.restore();
+
+  /* Nome do aluno */
+  ctx.fillStyle = muted;
+  ctx.font = '400 40px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Certificamos que', W / 2, 452);
+  ctx.fillStyle = navy;
+  fitFont(data.name, '700', 90, 'Georgia, "Times New Roman", serif', 1400);
+  ctx.fillText(data.name, W / 2, 552);
+  var nameWidth = Math.min(ctx.measureText(data.name).width + 90, 1440);
+  ctx.fillStyle = '#BFDBFE';
+  ctx.fillRect(W / 2 - nameWidth / 2, 580, nameWidth, 6);
+
+  /* Texto de conclusão (com quebra de linha) */
+  var body = 'concluiu o curso de digitação InNova Digitação, com 12 lições · ' +
+    '48 exercícios, atingindo pelo menos 90% de precisão em cada lição e ' +
+    'dominando o teclado ABNT2 sem olhar para as teclas.';
+  ctx.fillStyle = ink;
+  ctx.font = '400 41px system-ui, "Segoe UI", Arial, sans-serif';
+  var words = body.split(' '), line = '', lineY = 668;
+  words.forEach(function (word) {
+    var test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > 1360 && line) {
+      ctx.fillText(line, W / 2, lineY);
+      line = word; lineY += 62;
+    } else line = test;
+  });
+  if (line) ctx.fillText(line, W / 2, lineY);
+
+  /* Desempenho */
+  var stats = [
+    { v: data.wpm + ' ppm', l: 'TESTE FINAL (LIÇÃO 12)' },
+    { v: data.accuracy + '%', l: 'PRECISÃO NO TESTE FINAL' },
+    { v: data.xp + ' XP', l: 'XP TOTAL DO CURSO' },
+    { v: formatCertDateShort(data.dateISO), l: 'DATA DE CONCLUSÃO' }
+  ];
+  var boxY = 872, boxH = 136, gap = 26, margin = 110;
+  var boxW = (W - margin * 2 - gap * 3) / 4;
+  stats.forEach(function (stat, i) {
+    var x = margin + i * (boxW + gap);
+    ctx.fillStyle = '#F2F6FC';
+    roundRect(x, boxY, boxW, boxH, 20); ctx.fill();
+    ctx.strokeStyle = '#D3DEEE'; ctx.lineWidth = 2;
+    roundRect(x, boxY, boxW, boxH, 20); ctx.stroke();
+    ctx.fillStyle = navy;
+    fitFont(stat.v, '800', 54, 'system-ui, "Segoe UI", Arial, sans-serif', boxW - 28);
+    ctx.fillText(stat.v, x + boxW / 2, boxY + 66);
+    ctx.fillStyle = muted;
+    fitFont(stat.l, '700', 25, 'system-ui, "Segoe UI", Arial, sans-serif', boxW - 24);
+    ctx.fillText(stat.l, x + boxW / 2, boxY + 108);
+  });
+
+  /* Assinatura e código */
+  ctx.textAlign = 'left';
+  ctx.fillStyle = navy;
+  ctx.font = 'italic 700 44px Georgia, "Times New Roman", serif';
+  ctx.fillText('InNovaIdeia Assessoria em Tecnologia', margin, 1096);
+  ctx.fillStyle = navy;
+  ctx.fillRect(margin, 1116, 600, 4);
+  ctx.fillStyle = muted;
+  ctx.font = '400 28px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('InNova Digitação · curso de digitação ABNT2', margin, 1158);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = muted;
+  ctx.font = '700 25px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('CÓDIGO DE VERIFICAÇÃO LOCAL', W - margin, 1078);
+  ctx.fillStyle = navy;
+  ctx.font = '800 38px ui-monospace, Menlo, Consolas, monospace';
+  ctx.fillText(data.code, W - margin, 1124);
+  ctx.fillStyle = muted;
+  ctx.font = '400 25px system-ui, "Segoe UI", Arial, sans-serif';
+  ctx.fillText('Gerado localmente, sem registro oficial.', W - margin, 1162);
+
+  function triggerDownload(url) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'certificado-innova-digitacao.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  if (canvas.toBlob) {
+    canvas.toBlob(function (blob) {
+      if (!blob) return;
+      var url = URL.createObjectURL(blob);
+      triggerDownload(url);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }, 'image/png');
+  } else {
+    triggerDownload(canvas.toDataURL('image/png'));
+  }
+}
+
 /* Zerar progresso com confirmação em página */
 var lastFocusedBeforeModal = null;
 els.resetBtn.addEventListener('click', function () {
@@ -1572,9 +2210,13 @@ document.addEventListener('keydown', function (e) {
 });
 els.modalConfirm.addEventListener('click', function () {
   var theme = store.theme, sound = store.sound, hideKeyboard = store.hideKeyboard;
+  /* Zerar apaga também nome, data e certificado (voltam ao padrão). */
   store = defaultStore();
   store.theme = theme; store.sound = sound; store.hideKeyboard = hideKeyboard;
   saveStore();
+  els.certModal.classList.remove('show');
+  els.certNameInput.value = '';
+  els.certAnnounce.textContent = '';
   closeModal();
   loadLesson(0, false);
 });
@@ -1587,6 +2229,12 @@ applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false
 applySoundUI();
 applyKeyboardUI();
 (function init() {
+  /* Quem já tinha concluído o curso antes do certificado existir:
+     a data passa a ser a de hoje, registrada uma única vez. */
+  if (courseComplete() && !store.certificateDate) {
+    store.certificateDate = todayISO();
+    saveStore();
+  }
   var startId = 0;
   for (var i = 0; i < LESSONS.length; i++) {
     if (isUnlocked(i) && !isCompleted(i)) { startId = i; break; }
