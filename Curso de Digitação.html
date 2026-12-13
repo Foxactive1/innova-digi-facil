@@ -1,0 +1,1599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Curso de Digitação — InNova Digitação</title>
+<script>
+  /* Tema antes da pintura: escolha salva > preferência do sistema. */
+  (function () {
+    var theme = null;
+    try {
+      var saved = JSON.parse(localStorage.getItem('innovadigitacao_v1') || 'null');
+      if (saved && (saved.theme === 'dark' || saved.theme === 'light')) theme = saved.theme;
+    } catch (e) { /* sem storage: usa o sistema */ }
+    if (!theme) theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+  })();
+</script>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --navy:#1B2A4A; --blue:#2563EB; --blue-dark:#1D4ED8;
+    --bg:#EAF0F8; --card:#FFFFFF; --card-2:#F2F6FC;
+    --text:#16233C; --muted:#4E6079; --border:#D3DEEE;
+    --target-bg:#EAF2FE; --ok:#14713A; --ok-bg:#E2F4E7;
+    --err:#C81E1E; --err-bg:#FDE3E3;
+    --warn-bg:#FEF3C7; --warn-text:#92400E;
+    --shadow:0 10px 28px rgba(27,42,74,.10), 0 2px 6px rgba(27,42,74,.06);
+    --radius:16px;
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A1120; --card:#111C30; --card-2:#16233C;
+    --text:#E7EEF8; --muted:#A9BCD4; --border:#263650;
+    --target-bg:#0E1E38; --ok:#4ADE80; --ok-bg:#123524;
+    --err:#F87171; --err-bg:#451A1A;
+    --warn-bg:#3A2E10; --warn-text:#FCD34D;
+    --shadow:0 10px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:1240px; margin:0 auto; padding:20px 18px 40px; }
+  button{ font:inherit; cursor:pointer; min-height:44px; }
+  button:focus-visible, input:focus-visible, a:focus-visible{
+    outline:3px solid var(--blue); outline-offset:2px; border-radius:8px;
+  }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* ---------- Cabeçalho ---------- */
+  header.top{
+    display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px;
+    padding:6px 2px 18px;
+  }
+  .brand{ display:flex; align-items:center; gap:14px; min-width:0; flex:1 1 280px; }
+  .brand-mark{
+    flex:0 0 auto; width:52px; height:52px; border-radius:14px;
+    background:linear-gradient(145deg,var(--navy),var(--blue));
+    display:grid; place-items:center; color:#fff; box-shadow:var(--shadow);
+  }
+  .brand h1{ margin:0; font-size:clamp(1.35rem,3.4vw,1.8rem); line-height:1.15; letter-spacing:-.01em; }
+  .brand p{ margin:2px 0 0; color:var(--muted); font-size:.95rem; }
+  .top-actions{ display:flex; flex-wrap:wrap; gap:8px; }
+  .btn{
+    border:1px solid var(--border); background:var(--card); color:var(--text);
+    border-radius:12px; padding:9px 15px; font-weight:600; font-size:.93rem;
+    display:inline-flex; align-items:center; gap:8px; box-shadow:0 1px 3px rgba(27,42,74,.08);
+  }
+  .btn:hover{ border-color:var(--blue); }
+  .btn[aria-pressed="true"]{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.primary{ background:var(--blue); border-color:var(--blue); color:#fff; }
+  .btn.primary:hover{ background:var(--blue-dark); }
+  .btn.danger:hover{ border-color:var(--err); color:var(--err); }
+  .btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .btn svg{ flex:0 0 auto; }
+
+  /* ---------- Painel de progresso ---------- */
+  .panel{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px 20px;
+  }
+  .progress-grid{
+    display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px;
+  }
+  .pstat{ background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:12px 14px; min-width:0; }
+  .pstat .v{ font-size:1.45rem; font-weight:800; line-height:1.15; color:var(--navy); }
+  :root[data-theme="dark"] .pstat .v{ color:#93C5FD; }
+  .pstat .v small{ font-size:.85rem; font-weight:700; color:var(--muted); }
+  .pstat .l{ font-size:.82rem; color:var(--muted); font-weight:600; margin-top:2px; }
+  .xp-track{ height:7px; border-radius:99px; background:var(--border); margin-top:9px; overflow:hidden; }
+  .xp-fill{ height:100%; background:linear-gradient(90deg,var(--navy),var(--blue)); border-radius:99px; transition:width .4s ease; }
+  .overall{ margin-top:16px; }
+  .overall-head{ display:flex; justify-content:space-between; gap:12px; font-size:.9rem; font-weight:600; margin-bottom:7px; }
+  .overall-head span:last-child{ color:var(--muted); }
+  .bar{ height:12px; border-radius:99px; background:var(--card-2); border:1px solid var(--border); overflow:hidden; }
+  .bar > div{ height:100%; width:0; background:linear-gradient(90deg,var(--navy),var(--blue)); border-radius:99px; transition:width .45s ease; }
+  .bar.small{ height:9px; }
+
+  /* ---------- Layout principal ---------- */
+  .layout{
+    display:grid; grid-template-columns:330px minmax(0,1fr); gap:18px; margin-top:18px; align-items:start;
+  }
+  main.lesson{ grid-column:2; grid-row:1; min-width:0; }
+  aside.trail{ grid-column:1; grid-row:1; min-width:0; }
+
+  /* ---------- Trilha ---------- */
+  .trail h2, .how h2{ margin:0 0 4px; font-size:1.15rem; }
+  .trail .sub{ margin:0 0 14px; color:var(--muted); font-size:.9rem; }
+  .module{ margin-top:16px; }
+  .module:first-of-type{ margin-top:4px; }
+  .module h3{ margin:0 0 8px; font-size:.95rem; color:var(--navy); display:flex; gap:8px; align-items:baseline; }
+  :root[data-theme="dark"] .module h3{ color:#93C5FD; }
+  .module h3 span{ color:var(--muted); font-weight:600; font-size:.82rem; }
+  .lesson-btn{
+    width:100%; display:flex; align-items:center; gap:11px; text-align:left;
+    background:var(--card-2); border:1px solid var(--border); border-radius:12px;
+    padding:10px 12px; margin-bottom:8px; color:var(--text); min-height:52px;
+  }
+  .lesson-btn:hover:not(:disabled){ border-color:var(--blue); }
+  .lesson-btn.active{ border-color:var(--blue); box-shadow:0 0 0 2px var(--blue) inset; background:var(--target-bg); }
+  .lesson-btn:disabled{ opacity:.55; cursor:not-allowed; }
+  .lesson-num{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:grid; place-items:center;
+    background:var(--navy); color:#fff; font-weight:800; font-size:.9rem;
+  }
+  .lesson-btn.done .lesson-num{ background:var(--ok); }
+  .lesson-btn.locked .lesson-num{ background:var(--muted); }
+  .lesson-meta{ min-width:0; flex:1; }
+  .lesson-meta .t{ font-weight:700; font-size:.93rem; line-height:1.25; }
+  .lesson-meta .s{ font-size:.8rem; color:var(--muted); margin-top:1px; }
+  .lesson-stars{ flex:0 0 auto; color:#D97706; font-size:.85rem; letter-spacing:1px; }
+  :root[data-theme="dark"] .lesson-stars{ color:#FBBF24; }
+
+  /* ---------- Lição ---------- */
+  .lesson-head h2{ margin:0; font-size:clamp(1.25rem,3vw,1.55rem); line-height:1.2; }
+  .lesson-head .module-name{ color:var(--blue); font-weight:700; font-size:.88rem; margin:0 0 3px; }
+  :root[data-theme="dark"] .lesson-head .module-name{ color:#93C5FD; }
+  .objective{ margin:8px 0 0; color:var(--muted); max-width:65ch; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; padding:0; list-style:none; }
+  .chips li{
+    background:var(--card-2); border:1px solid var(--border); border-radius:99px;
+    padding:5px 12px; font-size:.85rem; font-weight:600;
+  }
+  .finger-tip{
+    margin-top:14px; background:var(--target-bg); border:1px solid var(--border);
+    border-radius:12px; padding:12px 15px; font-size:.94rem;
+  }
+  .finger-tip strong{ color:var(--navy); }
+  :root[data-theme="dark"] .finger-tip strong{ color:#93C5FD; }
+
+  .exercise-head{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+    margin:22px 0 8px; font-weight:700;
+  }
+  .exercise-head span:last-child{ color:var(--muted); font-weight:600; font-size:.9rem; }
+  .target{
+    margin-top:12px; background:var(--target-bg); border:1px solid var(--border);
+    border-radius:14px; padding:20px 22px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    font-size:clamp(1.2rem,3.6vw,1.65rem); line-height:1.75; letter-spacing:.01em;
+    white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word;
+    min-height:104px;
+  }
+  .target .ch{ border-radius:4px; color:var(--muted); }
+  .target .ch.ok{ color:var(--ok); font-weight:700; }
+  .target .ch.bad{ color:var(--err); background:var(--err-bg); font-weight:700; text-decoration:underline wavy var(--err) 1.5px; text-underline-offset:4px; }
+  .target .ch.now{
+    background:var(--blue); color:#fff; font-weight:700;
+    box-shadow:0 0 0 2px var(--blue); animation:cursorBlink 1.1s steps(1) infinite;
+  }
+  @keyframes cursorBlink{ 0%,60%{ box-shadow:0 0 0 2px var(--blue);} 61%,100%{ box-shadow:0 0 0 2px transparent;} }
+
+  .next-hint{ margin:14px 0 0; font-size:.97rem; min-height:1.5em; }
+  kbd{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; font-size:.92em;
+    background:var(--card-2); border:1px solid var(--border); border-bottom-width:3px;
+    border-radius:7px; padding:1px 8px; white-space:nowrap;
+  }
+  .input-row{ margin-top:10px; }
+  .input-row label{ display:block; font-weight:700; margin-bottom:7px; font-size:.95rem; }
+  #typing-input{
+    width:100%; min-height:56px; border-radius:13px; border:2px solid var(--border);
+    background:var(--card-2); color:var(--text); padding:13px 16px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:1.12rem;
+  }
+  #typing-input:focus{ border-color:var(--blue); outline:none; box-shadow:0 0 0 3px rgba(37,99,235,.28); }
+  #typing-input:disabled{ opacity:.55; }
+  .paused-banner{
+    display:none; margin-top:12px; background:var(--warn-bg); color:var(--warn-text);
+    border-radius:12px; padding:11px 15px; font-weight:700; font-size:.94rem;
+  }
+  .paused-banner.show{ display:block; }
+  .notice{ margin:10px 0 0; color:var(--err); font-weight:600; font-size:.92rem; min-height:1.4em; }
+
+  .stats{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:16px;
+  }
+  .stat{ background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:12px 8px; text-align:center; min-width:0; }
+  .stat .v{ font-size:clamp(1.15rem,3.4vw,1.5rem); font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .stat .v small{ font-size:.78rem; color:var(--muted); font-weight:700; }
+  .stat .l{ font-size:.8rem; color:var(--muted); font-weight:700; margin-top:2px; }
+  .lesson-controls{ display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+
+  /* ---------- Teclado virtual ---------- */
+  .kb-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin:26px 0 10px; flex-wrap:wrap; }
+  .kb-head h3{ margin:0; font-size:1.02rem; }
+  .keyboard{ display:flex; flex-direction:column; gap:5px; }
+  .kb-row{ display:flex; gap:5px; }
+  .key{
+    flex:1 1 0; min-width:0; height:46px; border-radius:8px; position:relative;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    font-size:.86rem; font-weight:700; color:#1F2937; line-height:1.05;
+    border:1px solid rgba(27,42,74,.18); border-bottom-width:3px; padding:2px 1px;
+    overflow:hidden; white-space:nowrap;
+  }
+  .key .sub{ font-size:.62rem; font-weight:600; opacity:.65; }
+  .key.neutral{ background:#E5EAF3; color:#33415C; font-size:.72rem; }
+  :root[data-theme="dark"] .key.neutral{ background:#22334F; color:#C7D5EA; border-color:rgba(255,255,255,.14); }
+  .key.home::after{
+    content:""; position:absolute; bottom:5px; left:50%; transform:translateX(-50%);
+    width:14px; height:3px; border-radius:99px; background:rgba(27,42,74,.55);
+  }
+  .key.next{
+    outline:3px solid var(--blue); outline-offset:-1px; z-index:1;
+    box-shadow:0 0 0 4px rgba(37,99,235,.30); transform:translateY(-2px);
+  }
+  .key.helper{ outline:3px dashed var(--blue); outline-offset:-3px; }
+  .f-lp{ background:#FECDD3; } .f-lr{ background:#FED7AA; }
+  .f-lm{ background:#FDE68A; } .f-li{ background:#BBF7D0; }
+  .f-ri{ background:#A5F3FC; } .f-rm{ background:#BFDBFE; }
+  .f-rr{ background:#DDD6FE; } .f-rp{ background:#FBCFE8; }
+  .f-thumb{ background:#E7E5E4; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:12px; font-size:.82rem; color:var(--muted); font-weight:600; }
+  .legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .legend i{ width:15px; height:15px; border-radius:4px; border:1px solid rgba(27,42,74,.25); display:inline-block; }
+
+  /* ---------- Resultado ---------- */
+  .result{ display:none; margin-top:22px; border:2px solid var(--blue); }
+  .result.show{ display:block; }
+  .result h3{ margin:0; font-size:1.3rem; }
+  .stars{ font-size:2.1rem; letter-spacing:6px; color:#D97706; line-height:1.2; margin:6px 0 2px; }
+  :root[data-theme="dark"] .stars{ color:#FBBF24; }
+  .stars .off{ color:var(--border); }
+  .result-msg{ margin:6px 0 0; color:var(--muted); max-width:62ch; }
+  .result-msg strong{ color:var(--text); }
+  .result-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:16px; }
+  .xp-gain{
+    margin-top:16px; background:var(--ok-bg); color:var(--ok);
+    border-radius:12px; padding:12px 16px; font-weight:800; font-size:1.05rem;
+  }
+  .error-keys{ margin-top:16px; }
+  .error-keys h4{ margin:0 0 8px; font-size:.98rem; }
+  .error-keys ul{ display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+  .error-keys li{
+    background:var(--err-bg); color:var(--err); border-radius:99px;
+    padding:5px 13px; font-weight:800; font-family:ui-monospace,Menlo,Consolas,monospace;
+  }
+  .error-keys p{ margin:0; color:var(--muted); }
+  .result-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+
+  /* ---------- Como funciona ---------- */
+  .how{ margin-top:18px; }
+  .how ol{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px;
+    margin:14px 0 0; padding:0; list-style:none; counter-reset:how;
+  }
+  .how li{ background:var(--card-2); border:1px solid var(--border); border-radius:12px; padding:15px 16px; }
+  .how li::before{
+    counter-increment:how; content:counter(how);
+    display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+    background:var(--navy); color:#fff; font-weight:800; font-size:.9rem; margin-bottom:9px;
+  }
+  .how li strong{ display:block; margin-bottom:4px; }
+  .how li p{ margin:0; color:var(--muted); font-size:.92rem; }
+  footer{ text-align:center; color:var(--muted); font-size:.88rem; margin-top:26px; }
+
+  /* ---------- Modal ---------- */
+  .modal-backdrop{
+    display:none; position:fixed; inset:0; background:rgba(10,17,32,.55);
+    z-index:50; align-items:center; justify-content:center; padding:18px;
+  }
+  .modal-backdrop.show{ display:flex; }
+  .modal{
+    background:var(--card); color:var(--text); border-radius:16px; max-width:420px; width:100%;
+    padding:24px; box-shadow:var(--shadow);
+  }
+  .modal h3{ margin:0 0 8px; font-size:1.15rem; }
+  .modal p{ margin:0; color:var(--muted); }
+  .modal-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; justify-content:flex-end; }
+  .btn.solid-danger{ background:var(--err); border-color:var(--err); color:#fff; }
+
+  /* ---------- Responsivo ---------- */
+  @media (max-width:1023px){
+    .layout{ grid-template-columns:minmax(0,1fr); }
+    main.lesson{ grid-column:1; grid-row:1; }
+    aside.trail{ grid-column:1; grid-row:2; }
+    .how ol{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .progress-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  }
+  @media (min-width:640px) and (max-width:1023px){
+    .trail-modules{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; }
+  }
+  @media (max-width:639px){
+    .wrap{ padding:14px 12px 34px; }
+    .panel{ padding:15px 14px; }
+    .progress-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .progress-grid .pstat:first-child{ grid-column:1 / -1; }
+    .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .result-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .how ol{ grid-template-columns:minmax(0,1fr); }
+    .target{ padding:16px 15px; min-height:92px; }
+    .key{ height:36px; font-size:.66rem; border-radius:6px; }
+    .key .sub{ display:none; }
+    .key.neutral{ font-size:.55rem; }
+    .kb-row{ gap:3px; }
+    .keyboard{ gap:3px; }
+    .brand-mark{ width:46px; height:46px; }
+    .top-actions .btn{ flex:1 1 auto; justify-content:center; }
+    .lesson-controls .btn, .result-actions .btn{ flex:1 1 auto; justify-content:center; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{ animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    .key.next{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <rect x="2" y="6" width="20" height="12" rx="2.5"/>
+          <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6"/>
+        </svg>
+      </div>
+      <div>
+        <h1>InNova Digitação</h1>
+        <p>Curso de digitação ABNT2 — da linha base aos 40 ppm, sem olhar para o teclado.</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn" id="theme-btn" aria-label="Alternar tema claro ou escuro">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+        <span id="theme-label">Tema escuro</span>
+      </button>
+      <button type="button" class="btn" id="sound-btn" aria-pressed="false" aria-label="Ativar ou desativar sons de tecla">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+        <span id="sound-label">Som: desligado</span>
+      </button>
+      <button type="button" class="btn danger" id="reset-progress-btn">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        Zerar progresso
+      </button>
+    </div>
+  </header>
+
+  <!-- Painel de progresso -->
+  <section class="panel" aria-labelledby="progress-title">
+    <h2 id="progress-title" class="sr-only">Seu progresso no curso</h2>
+    <div class="progress-grid">
+      <div class="pstat">
+        <div class="v"><span id="stat-level">Nível 1</span> <small id="stat-xp">0 XP</small></div>
+        <div class="l" id="stat-xp-next">200 XP para o nível 2</div>
+        <div class="xp-track" aria-hidden="true"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+      </div>
+      <div class="pstat">
+        <div class="v" id="stat-streak">0 dias</div>
+        <div class="l">Sequência de prática</div>
+      </div>
+      <div class="pstat">
+        <div class="v" id="stat-lessons">0/12</div>
+        <div class="l">Lições concluídas</div>
+      </div>
+      <div class="pstat">
+        <div class="v" id="stat-best">—</div>
+        <div class="l">Recorde (ppm)</div>
+      </div>
+      <div class="pstat">
+        <div class="v" id="stat-avg-acc">—</div>
+        <div class="l">Precisão média</div>
+      </div>
+    </div>
+    <div class="overall">
+      <div class="overall-head">
+        <span>Progresso geral do curso</span>
+        <span id="overall-text">0 de 12 lições · 0%</span>
+      </div>
+      <div class="bar" role="progressbar" id="overall-bar" aria-label="Progresso geral do curso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="overall-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <!-- Área da lição -->
+    <main class="lesson panel" aria-labelledby="lesson-title">
+      <div class="lesson-head">
+        <p class="module-name" id="lesson-module">Módulo 1 · Fundamentos</p>
+        <h2 id="lesson-title">Lição 1 — Linha base ASDF JKLÇ</h2>
+        <p class="objective" id="lesson-objective"></p>
+        <ul class="chips" id="lesson-chips"></ul>
+        <div class="finger-tip" id="lesson-tip"></div>
+      </div>
+
+      <div class="exercise-head">
+        <span id="exercise-label">Exercício 1 de 4</span>
+        <span id="exercise-pct">0% do exercício</span>
+      </div>
+      <div class="bar small" role="progressbar" id="exercise-bar" aria-label="Progresso do exercício" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="exercise-fill"></div>
+      </div>
+      <div class="bar small" role="progressbar" id="lesson-bar" aria-label="Progresso da lição" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="margin-top:6px">
+        <div id="lesson-fill"></div>
+      </div>
+
+      <p class="sr-only" id="target-desc"></p>
+      <div class="target" id="target" aria-hidden="true"></div>
+
+      <p class="next-hint" id="next-hint" aria-live="polite"></p>
+
+      <div class="input-row">
+        <label for="typing-input">Digite aqui</label>
+        <input id="typing-input" type="text" autocomplete="off" autocorrect="off"
+               autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="done"
+               placeholder="Toque aqui e comece a digitar — o cronômetro liga na primeira tecla"
+               aria-describedby="target-desc next-hint" />
+      </div>
+      <div class="paused-banner" id="paused-banner" role="status">
+        Pausado — o cronômetro está parado. Toque no campo de digitação ou em “Continuar” para retomar.
+      </div>
+      <p class="notice" id="notice" aria-live="polite"></p>
+
+      <div class="stats" aria-label="Métricas ao vivo">
+        <div class="stat">
+          <div class="v"><span id="m-wpm">0</span> <small>ppm</small></div>
+          <div class="l">Velocidade · <span id="m-cpm">0</span> cpm</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="m-acc">100%</div>
+          <div class="l">Precisão</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="m-errors">0</div>
+          <div class="l">Erros</div>
+        </div>
+        <div class="stat">
+          <div class="v" id="m-time">00:00</div>
+          <div class="l">Tempo</div>
+        </div>
+      </div>
+
+      <div class="lesson-controls">
+        <button type="button" class="btn" id="pause-btn" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="pause-label">Pausar</span>
+        </button>
+        <button type="button" class="btn" id="restart-lesson-btn">Reiniciar lição</button>
+      </div>
+
+      <!-- Resultado -->
+      <section class="panel result" id="result" aria-labelledby="result-title" tabindex="-1">
+        <h3 id="result-title">Lição concluída!</h3>
+        <div class="stars" id="result-stars" aria-label="0 de 3 estrelas"></div>
+        <p class="result-msg" id="result-msg" role="status"></p>
+        <div class="result-grid">
+          <div class="stat"><div class="v"><span id="r-wpm">0</span> <small>ppm</small></div><div class="l">Velocidade</div></div>
+          <div class="stat"><div class="v" id="r-cpm">0</div><div class="l">Caracteres/min</div></div>
+          <div class="stat"><div class="v" id="r-acc">0%</div><div class="l">Precisão</div></div>
+          <div class="stat"><div class="v" id="r-time">00:00</div><div class="l">Tempo total</div></div>
+        </div>
+        <div class="xp-gain" id="r-xp">+0 XP</div>
+        <div class="error-keys">
+          <h4>Treine estas teclas</h4>
+          <div id="r-error-keys"></div>
+        </div>
+        <div class="result-actions">
+          <button type="button" class="btn" id="retry-btn">Refazer lição</button>
+          <button type="button" class="btn primary" id="next-lesson-btn">Próxima lição</button>
+        </div>
+      </section>
+
+      <!-- Teclado virtual -->
+      <div class="kb-head">
+        <h3>Teclado ABNT2 — cores por dedo</h3>
+        <button type="button" class="btn" id="kb-toggle" aria-expanded="true" aria-controls="keyboard-wrap">Ocultar teclado</button>
+      </div>
+      <div id="keyboard-wrap">
+        <div class="keyboard" id="keyboard" aria-hidden="true"></div>
+        <div class="legend" aria-label="Legenda de dedos">
+          <span><i class="f-lp"></i>Mínimo esq.</span>
+          <span><i class="f-lr"></i>Anelar esq.</span>
+          <span><i class="f-lm"></i>Médio esq.</span>
+          <span><i class="f-li"></i>Indicador esq.</span>
+          <span><i class="f-ri"></i>Indicador dir.</span>
+          <span><i class="f-rm"></i>Médio dir.</span>
+          <span><i class="f-rr"></i>Anelar dir.</span>
+          <span><i class="f-rp"></i>Mínimo dir.</span>
+          <span><i class="f-thumb"></i>Polegar</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Trilha -->
+    <aside class="trail panel" aria-labelledby="trail-title">
+      <h2 id="trail-title">Trilha do curso</h2>
+      <p class="sub">12 lições em 4 módulos. A próxima lição libera com precisão de pelo menos 90% na anterior. Lições concluídas podem ser refeitas para melhorar o recorde.</p>
+      <div class="trail-modules" id="trail"></div>
+    </aside>
+  </div>
+
+  <!-- Como funciona -->
+  <section class="panel how" aria-labelledby="how-title">
+    <h2 id="how-title">Como o curso funciona</h2>
+    <ol>
+      <li>
+        <strong>Posição inicial F e J</strong>
+        <p>Os indicadores descansam sobre o F e o J — sinta o relevo dessas teclas. Os demais dedos ficam em ASDF e JKLÇ, e sempre voltam para a linha base.</p>
+      </li>
+      <li>
+        <strong>Precisão antes de velocidade</strong>
+        <p>Errou, corrija com Backspace sem pressa. O erro continua contando na precisão, então vale mais acertar devagar do que correr errando.</p>
+      </li>
+      <li>
+        <strong>Progresso salvo no navegador</strong>
+        <p>XP, estrelas, recordes e lições liberadas ficam salvos neste navegador. Refazer uma lição só rende o XP que passar do seu melhor resultado nela.</p>
+      </li>
+      <li>
+        <strong>Meta: 40+ ppm com 95%+</strong>
+        <p>É o ritmo de quem digita profissionalmente sem olhar. Dez minutos de prática por dia levam você até lá em poucas semanas.</p>
+      </li>
+    </ol>
+  </section>
+
+  <footer>InNova Digitação · pratique um pouco todos os dias — a constância vence a pressa.</footer>
+</div>
+
+<!-- Confirmação de zerar progresso -->
+<div class="modal-backdrop" id="reset-modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" aria-describedby="reset-modal-desc">
+    <h3 id="reset-modal-title">Zerar todo o progresso?</h3>
+    <p id="reset-modal-desc">XP, nível, sequência, estrelas, recordes e lições liberadas serão apagados e o curso volta para a lição 1. O tema e o som continuam como estão. Isso não pode ser desfeito.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="reset-cancel">Cancelar</button>
+      <button type="button" class="btn solid-danger" id="reset-confirm">Sim, zerar progresso</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   Dados do curso — 12 lições em 4 módulos, 4 exercícios cada.
+   As lições iniciais usam somente as teclas já ensinadas.
+   ============================================================ */
+var MODULES = [
+  { name: 'Módulo 1', title: 'Fundamentos' },
+  { name: 'Módulo 2', title: 'Alcance' },
+  { name: 'Módulo 3', title: 'Fluência' },
+  { name: 'Módulo 4', title: 'Profissional' }
+];
+
+var LESSONS = [
+  {
+    module: 0, title: 'Linha base ASDF JKLÇ', goalWpm: 10, goalAcc: 90,
+    objective: 'Memorizar a posição de descanso dos oito dedos e digitar a linha base sem olhar para o teclado.',
+    tip: 'Indicadores no F e no J (sinta o relevo), médios no D e no K, anelares no S e no L, mínimos no A e no Ç. Polegar direito no espaço.',
+    exercises: [
+      'asdf jklç asdf jklç asdf jklç',
+      'fdsa çlkj fdsa çlkj fdsa çlkj',
+      'a s d f j k l ç f j d k s l a ç',
+      'asdf fdsa jklç çlkj asdf jklç'
+    ]
+  },
+  {
+    module: 0, title: 'Combinações da linha base', goalWpm: 12, goalAcc: 90,
+    objective: 'Combinar as teclas da linha base em sequências curtas, mantendo os dedos sempre voltando à posição inicial.',
+    tip: 'Depois de cada tecla, o dedo volta para a linha base. Não desloque a mão inteira: quem se move é só o dedo.',
+    exercises: [
+      'asa dada fala sala asa dada fala',
+      'fada salsa fala dada salsa fada',
+      'a fada fala a sala da fada',
+      'salsa fala dada sala fada salsa'
+    ]
+  },
+  {
+    module: 0, title: 'Palavras da linha base', goalWpm: 15, goalAcc: 90,
+    objective: 'Formar frases só com as teclas da linha base, ganhando ritmo sem tirar os olhos da tela.',
+    tip: 'Olhos na tela o tempo todo. Se perder a posição, pare, sinta o relevo do F e do J e recomece da linha base.',
+    exercises: [
+      'a fada da sala fala a fala da fada',
+      'a salsa da salada da fada',
+      'fala da sala fala da fada fala',
+      'a sala da fada a salsa da salada'
+    ]
+  },
+  {
+    module: 1, title: 'Linha superior QWERTYUIOP', goalWpm: 18, goalAcc: 90,
+    objective: 'Alcançar a linha superior com cada dedo e voltar à linha base, sem deslocar os punhos.',
+    tip: 'Cada dedo sobe para a tecla acima dele: o indicador esquerdo cuida de R e T, o direito de Y e U. Suba, toque e volte.',
+    exercises: [
+      'qwerty uiop qwerty uiop qwerty uiop',
+      'o pote o teto o rio o dia o pote',
+      'o queijo a torta o pote a pipa',
+      'eu digito todo dia e leio o roteiro'
+    ]
+  },
+  {
+    module: 1, title: 'Linha inferior ZXCVBNM', goalWpm: 20, goalAcc: 90,
+    objective: 'Dominar a linha inferior, a mais esquecida, usando os mesmos dedos das linhas acima.',
+    tip: 'O dedo desce para a tecla abaixo dele: C é do médio esquerdo, V e B do indicador esquerdo, N e M do indicador direito.',
+    exercises: [
+      'zxcv bnm zxcv bnm zxcv bnm',
+      'o banco a vaca o zinco a zebra',
+      'o campo verde e o barco azul',
+      'o exame e o texto do banco central'
+    ]
+  },
+  {
+    module: 1, title: 'Maiúsculas, acentos e ç', goalWpm: 22, goalAcc: 90,
+    objective: 'Usar o Shift com a mão oposta e compor acentos com as teclas mortas do ABNT2 (´, `, ^ e ~).',
+    tip: 'Maiúscula com a mão esquerda? Shift direito, e vice-versa. Para acentuar: toque o acento (nada aparece) e depois a vogal — ´ + a = á.',
+    exercises: [
+      'Ana e João moram em São Paulo.',
+      'A lição de coração, ação e atenção.',
+      'Você já tomou café da manhã hoje?',
+      'O ônibus da manhã passa às sete horas.'
+    ]
+  },
+  {
+    module: 2, title: 'Palavras mais usadas do português', goalWpm: 25, goalAcc: 90,
+    objective: 'Automatizar as palavras que mais aparecem em qualquer texto, para digitar por blocos, não letra a letra.',
+    tip: 'Leia a palavra inteira antes de digitar e deixe os dedos executarem o bloco. Ritmo constante vale mais que arrancadas.',
+    exercises: [
+      'o que a gente faz quando tem tempo',
+      'para ser bom é preciso praticar todo dia',
+      'a casa fica perto da escola e do mercado',
+      'eu quero aprender mais e fazer melhor sempre'
+    ]
+  },
+  {
+    module: 2, title: 'Frases completas', goalWpm: 28, goalAcc: 90,
+    objective: 'Digitar frases inteiras com maiúsculas, acentos e ponto final, mantendo a fluência do começo ao fim.',
+    tip: 'Respire nas vírgulas e nos pontos, mas não tire os dedos da linha base durante as pausas.',
+    exercises: [
+      'A prática diária transforma a digitação em hábito.',
+      'Quem digita sem olhar para o teclado ganha tempo.',
+      'A precisão vem primeiro, a velocidade vem depois.',
+      'Pequenos avanços todos os dias geram grandes resultados.'
+    ]
+  },
+  {
+    module: 2, title: 'Pontuação e números', goalWpm: 30, goalAcc: 90,
+    objective: 'Digitar números na fileira superior e os sinais de pontuação sem quebrar o ritmo do texto.',
+    tip: 'Números seguem os mesmos dedos das letras abaixo deles: 4 e 5 são do indicador esquerdo, 6 e 7 do direito. O mínimo direito cuida de ; e /.',
+    exercises: [
+      'Em 2026, a meta é digitar 40 ppm com 95% de precisão.',
+      'A reunião começa às 9h30 e termina às 11h45.',
+      'O preço total ficou em R$ 1.250,90; paguei no Pix.',
+      'Você leu o item 3? Sim: está tudo certo, obrigado!'
+    ]
+  },
+  {
+    module: 3, title: 'Textos de trabalho e e-mail', goalWpm: 35, goalAcc: 90,
+    objective: 'Escrever textos profissionais com a formalidade e a precisão que o ambiente de trabalho exige.',
+    tip: 'Imagine que está escrevendo o e-mail de verdade: olhos na tela, revisão só no fim, nada de caçar tecla.',
+    exercises: [
+      'Prezado cliente, segue o relatório solicitado para análise.',
+      'A reunião de amanhã foi remarcada para as dez horas.',
+      'Por favor, confirme o recebimento deste e-mail até sexta-feira.',
+      'Nossa equipe agradece a confiança e permanece à disposição.'
+    ]
+  },
+  {
+    module: 3, title: 'Código e termos de programação', goalWpm: 30, goalAcc: 90,
+    objective: 'Digitar símbolos de código — parênteses, chaves, aspas e operadores — sem perder a posição das mãos.',
+    tip: 'Quase todo símbolo é Shift + uma tecla conhecida: ( é Shift+9, { é Shift+[, " é Shift+\'. O teclado abaixo mostra a tecla-base e o Shift.',
+    exercises: [
+      'const nome = "InNova"; console.log(nome);',
+      'function soma(a, b) { return a + b; }',
+      'if (idade >= 18) { aprovar(); } else { revisar(); }',
+      'SELECT nome, email FROM clientes WHERE ativo = true;'
+    ]
+  },
+  {
+    module: 3, title: 'Teste final cronometrado', goalWpm: 40, goalAcc: 95,
+    objective: 'O teste final: quatro textos longos contra o cronômetro, com meta de 40 ppm e 95% de precisão.',
+    tip: 'Postura ereta, punhos leves, dedos na linha base. O cronômetro liga na primeira tecla — e só para no último caractere.',
+    exercises: [
+      'Digitar bem é uma habilidade que se constrói com prática constante, atenção à postura e respeito ao próprio ritmo de aprendizagem.',
+      'No trabalho, quem escreve com rapidez e precisão ganha tempo para pensar, revisar e entregar resultados melhores todos os dias.',
+      'Mantenha os dedos na linha base, os olhos na tela e a mente no texto: a velocidade aparece quando a técnica fica automática.',
+      'Parabéns por chegar até aqui. Continue praticando dez minutos por dia e o teclado deixará de ser um obstáculo para virar aliado.'
+    ]
+  }
+];
+
+/* ============================================================
+   Persistência (localStorage) com fallback em memória.
+   ============================================================ */
+var STORAGE_KEY = 'innovadigitacao_v1';
+var memoryFallback = null;
+
+function defaultStore() {
+  return {
+    theme: null, sound: false, hideKeyboard: false,
+    xp: 0, streak: 0, lastPractice: null, bestWpm: 0,
+    totalCorrectKeys: 0, totalKeys: 0,
+    lessons: {} /* id -> {bestAcc, bestWpm, bestXp, stars, attempts} */
+  };
+}
+function loadStore() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      var base = defaultStore();
+      for (var k in base) if (parsed[k] !== undefined) base[k] = parsed[k];
+      return base;
+    }
+  } catch (e) { if (memoryFallback) return memoryFallback; }
+  return defaultStore();
+}
+function saveStore() {
+  memoryFallback = store;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (e) { /* fica em memória */ }
+}
+var store = loadStore();
+
+/* ============================================================
+   Elementos
+   ============================================================ */
+function $(id) { return document.getElementById(id); }
+var els = {
+  themeBtn: $('theme-btn'), themeLabel: $('theme-label'),
+  soundBtn: $('sound-btn'), soundLabel: $('sound-label'),
+  resetBtn: $('reset-progress-btn'),
+  statLevel: $('stat-level'), statXp: $('stat-xp'), statXpNext: $('stat-xp-next'), xpFill: $('xp-fill'),
+  statStreak: $('stat-streak'), statLessons: $('stat-lessons'),
+  statBest: $('stat-best'), statAvgAcc: $('stat-avg-acc'),
+  overallText: $('overall-text'), overallBar: $('overall-bar'), overallFill: $('overall-fill'),
+  trail: $('trail'),
+  lessonModule: $('lesson-module'), lessonTitle: $('lesson-title'),
+  lessonObjective: $('lesson-objective'), lessonChips: $('lesson-chips'), lessonTip: $('lesson-tip'),
+  exerciseLabel: $('exercise-label'), exercisePct: $('exercise-pct'),
+  exerciseBar: $('exercise-bar'), exerciseFill: $('exercise-fill'),
+  lessonBar: $('lesson-bar'), lessonFill: $('lesson-fill'),
+  target: $('target'), targetDesc: $('target-desc'), nextHint: $('next-hint'),
+  input: $('typing-input'), pausedBanner: $('paused-banner'), notice: $('notice'),
+  mWpm: $('m-wpm'), mCpm: $('m-cpm'), mAcc: $('m-acc'), mErrors: $('m-errors'), mTime: $('m-time'),
+  pauseBtn: $('pause-btn'), pauseLabel: $('pause-label'), restartBtn: $('restart-lesson-btn'),
+  result: $('result'), resultTitle: $('result-title'), resultStars: $('result-stars'),
+  resultMsg: $('result-msg'), rWpm: $('r-wpm'), rCpm: $('r-cpm'), rAcc: $('r-acc'),
+  rTime: $('r-time'), rXp: $('r-xp'), rErrorKeys: $('r-error-keys'),
+  retryBtn: $('retry-btn'), nextLessonBtn: $('next-lesson-btn'),
+  kbToggle: $('kb-toggle'), kbWrap: $('keyboard-wrap'), keyboard: $('keyboard'),
+  modal: $('reset-modal'), modalCancel: $('reset-cancel'), modalConfirm: $('reset-confirm')
+};
+
+/* ============================================================
+   Estado da tentativa atual
+   ============================================================ */
+var state = null;
+function freshState(lessonId) {
+  return {
+    lessonId: lessonId,
+    exerciseIndex: 0,
+    charIndex: 0,
+    typed: [],              /* caracteres digitados no exercício atual */
+    completedCorrect: 0,    /* caracteres corretos (líquidos) dos exercícios já fechados */
+    completedChars: 0,      /* comprimento dos exercícios já fechados */
+    totalKeys: 0,           /* teclas de caractere pressionadas (uma contagem por tecla) */
+    correctKeys: 0,         /* dessas, quantas acertaram na hora em que foram pressionadas */
+    errorsByKey: {},        /* tecla esperada -> nº de erros */
+    started: false,
+    finished: false,
+    paused: false,
+    accumulatedMs: 0,       /* tempo já decorrido em trechos anteriores (pausas) */
+    runningSince: null      /* timestamp do trecho atual, se o cronômetro estiver rodando */
+  };
+}
+function lesson() { return LESSONS[state.lessonId]; }
+function targetText() { return lesson().exercises[state.exerciseIndex]; }
+function lessonTotalChars(l) {
+  return l.exercises.reduce(function (sum, ex) { return sum + ex.length; }, 0);
+}
+function elapsedMs() {
+  if (!state.started) return 0;
+  var ms = state.accumulatedMs;
+  if (state.runningSince !== null) ms += Date.now() - state.runningSince;
+  return ms;
+}
+function netCorrectChars() {
+  /* Ao fechar o último exercício, os acertos dele já entraram em
+     completedCorrect — não contar o exercício atual de novo. */
+  if (state.finished) return state.completedCorrect;
+  var target = targetText(), correct = state.completedCorrect;
+  for (var i = 0; i < state.charIndex; i++) if (state.typed[i] === target[i]) correct++;
+  return correct;
+}
+function metrics() {
+  /* Piso de 1s na taxa: evita divisão por zero (e ppm 0) em conclusões
+     instantâneas e suaviza o pico dos primeiros caracteres. */
+  var minutes = Math.max(elapsedMs(), state.started ? 1000 : 0) / 60000;
+  var correct = netCorrectChars();
+  /* ppm = (caracteres corretos / 5) / minutos ; cpm = caracteres corretos / minutos.
+     Ex.: 50 corretos em 60s -> 10 ppm e 50 cpm. */
+  var cpm = minutes > 0 ? correct / minutes : 0;
+  return {
+    wpm: Math.round(cpm / 5),
+    cpm: Math.round(cpm),
+    accuracy: state.totalKeys > 0 ? Math.round((state.correctKeys / state.totalKeys) * 100) : 100,
+    errors: state.totalKeys - state.correctKeys,
+    correctChars: correct
+  };
+}
+function formatTime(ms) {
+  var totalSec = Math.floor(ms / 1000);
+  var m = Math.floor(totalSec / 60), s = totalSec % 60;
+  return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+/* ============================================================
+   Som opcional (WebAudio, desligado por padrão)
+   ============================================================ */
+var audioCtx = null;
+function beep(freq, dur, delay, gainValue) {
+  if (!store.sound) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    var t = audioCtx.currentTime + (delay || 0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainValue || 0.035, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + dur + 0.02);
+  } catch (e) { /* som é opcional */ }
+}
+function soundCorrect() { beep(720, 0.05, 0, 0.02); }
+function soundError() { beep(190, 0.11, 0, 0.045); }
+function soundFinish() { beep(523, 0.14, 0); beep(659, 0.14, 0.12); beep(784, 0.22, 0.24); }
+
+/* ============================================================
+   Teclado virtual ABNT2 com cores por dedo
+   ============================================================ */
+/* [rótulo, símbolo com Shift, classe do dedo, largura relativa, teclas que acende] */
+var KB_ROWS = [
+  [
+    ["'", '"', 'f-lp', 1, "'|\""], ['1', '!', 'f-lp', 1, '1|!'], ['2', '@', 'f-lr', 1, '2|@'],
+    ['3', '#', 'f-lm', 1, '3|#'], ['4', '$', 'f-li', 1, '4|$'], ['5', '%', 'f-li', 1, '5|%'],
+    ['6', '¨', 'f-ri', 1, '6|¨'], ['7', '&', 'f-ri', 1, '7|&'], ['8', '*', 'f-rm', 1, '8|*'],
+    ['9', '(', 'f-rr', 1, '9|('], ['0', ')', 'f-rp', 1, '0|)'], ['-', '_', 'f-rp', 1, '-|_'],
+    ['=', '+', 'f-rp', 1, '=|+'], ['⌫', '', 'neutral', 1.7, 'Backspace']
+  ],
+  [
+    ['Tab', '', 'neutral', 1.5, 'Tab'], ['Q', '', 'f-lp', 1, 'q'], ['W', '', 'f-lr', 1, 'w'],
+    ['E', '', 'f-lm', 1, 'e'], ['R', '', 'f-li', 1, 'r'], ['T', '', 'f-li', 1, 't'],
+    ['Y', '', 'f-ri', 1, 'y'], ['U', '', 'f-ri', 1, 'u'], ['I', '', 'f-rm', 1, 'i'],
+    ['O', '', 'f-rr', 1, 'o'], ['P', '', 'f-rp', 1, 'p'], ['´', '`', 'f-rp', 1, '´|`'],
+    ['[', '{', 'f-rp', 1, '[|{'], ['Enter', '', 'neutral', 1.9, 'Enter']
+  ],
+  [
+    ['Caps', '', 'neutral', 1.8, 'CapsLock'], ['A', '', 'f-lp', 1, 'a'], ['S', '', 'f-lr', 1, 's'],
+    ['D', '', 'f-lm', 1, 'd'], ['F', '', 'f-li home', 1, 'f'], ['G', '', 'f-li', 1, 'g'],
+    ['H', '', 'f-ri', 1, 'h'], ['J', '', 'f-ri home', 1, 'j'], ['K', '', 'f-rm', 1, 'k'],
+    ['L', '', 'f-rr', 1, 'l'], ['Ç', '', 'f-rp', 1, 'ç'], ['~', '^', 'f-rp', 1, '~|^'],
+    [']', '}', 'f-rp', 1, ']|}']
+  ],
+  [
+    ['Shift', '', 'neutral', 1.6, 'Shift'], ['\\', '|', 'f-lp', 1, '\\||'],
+    ['Z', '', 'f-lp', 1, 'z'], ['X', '', 'f-lr', 1, 'x'], ['C', '', 'f-lm', 1, 'c'],
+    ['V', '', 'f-li', 1, 'v'], ['B', '', 'f-li', 1, 'b'], ['N', '', 'f-ri', 1, 'n'],
+    ['M', '', 'f-ri', 1, 'm'], [',', '<', 'f-rm', 1, ',|<'], ['.', '>', 'f-rr', 1, '.|>'],
+    [';', ':', 'f-rp', 1, ';|:'], ['/', '?', 'f-rp', 1, '/|?'],
+    ['Shift', '', 'neutral', 2.1, 'Shift']
+  ],
+  [
+    ['Ctrl', '', 'neutral', 1.4, 'Control'], ['Alt', '', 'neutral', 1.2, 'Alt'],
+    ['Espaço', '', 'f-thumb', 6.5, ' '], ['AltGr', '', 'neutral', 1.2, 'AltGraph'],
+    ['Ctrl', '', 'neutral', 1.4, 'Control']
+  ]
+];
+var keyElements = [];
+function buildKeyboard() {
+  els.keyboard.innerHTML = '';
+  keyElements = [];
+  KB_ROWS.forEach(function (row) {
+    var rowEl = document.createElement('div');
+    rowEl.className = 'kb-row';
+    row.forEach(function (key) {
+      var el = document.createElement('div');
+      el.className = 'key ' + key[2];
+      el.style.flexGrow = key[3];
+      el.dataset.match = key[4];
+      if (key[1]) {
+        var sub = document.createElement('span');
+        sub.className = 'sub'; sub.textContent = key[1];
+        el.appendChild(sub);
+      }
+      var main = document.createElement('span');
+      main.textContent = key[0];
+      el.appendChild(main);
+      rowEl.appendChild(el);
+      keyElements.push(el);
+    });
+    els.keyboard.appendChild(rowEl);
+  });
+}
+
+/* Qual dedo e quais teclas físicas produzem um caractere */
+var FINGER_BY_KEY = {};
+(function () {
+  var map = {
+    'mínimo esquerdo': "'1qaz\\",
+    'anelar esquerdo': '2wsx',
+    'médio esquerdo': '3edc',
+    'indicador esquerdo': '45rtfgvb',
+    'indicador direito': '67yuhjnm',
+    'médio direito': '8ik,',
+    'anelar direito': '9ol.',
+    'mínimo direito': "0-=p´[ç~];/"
+  };
+  Object.keys(map).forEach(function (finger) {
+    map[finger].split('').forEach(function (ch) { FINGER_BY_KEY[ch] = finger; });
+  });
+})();
+
+var ACCENTS = {
+  'á': ['´', 'a', 'acento agudo'], 'à': ['`', 'a', 'acento grave'],
+  'â': ['^', 'a', 'acento circunflexo'], 'ã': ['~', 'a', 'til'],
+  'é': ['´', 'e', 'acento agudo'], 'ê': ['^', 'e', 'acento circunflexo'],
+  'í': ['´', 'i', 'acento agudo'],
+  'ó': ['´', 'o', 'acento agudo'], 'ô': ['^', 'o', 'acento circunflexo'],
+  'õ': ['~', 'o', 'til'], 'ú': ['´', 'u', 'acento agudo'],
+  'ü': ['¨', 'u', 'trema']
+};
+var SHIFT_SYMBOLS = {
+  '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '¨': '6', '&': '7', '*': '8',
+  '(': '9', ')': '0', '_': '-', '+': '=', '"': "'", '{': '[', '}': ']',
+  '|': '\\', '<': ',', '>': '.', ':': ';', '?': '/'
+};
+function keyInfo(ch) {
+  if (ch === ' ') return { base: ' ', finger: 'polegar', shift: false, dead: null, label: 'Espaço' };
+  var lower = ch.toLowerCase();
+  var isUpper = ch !== lower;
+  if (ACCENTS[lower]) {
+    var acc = ACCENTS[lower];
+    /* ` ^ e ¨ são o Shift das teclas ´ ~ e 6 no ABNT2. */
+    var deadShiftBase = { '`': '´', '^': '~', '¨': '6' }[acc[0]] || null;
+    return {
+      base: acc[1], dead: acc[0], deadName: acc[2], deadShiftBase: deadShiftBase,
+      shift: isUpper || !!deadShiftBase,
+      finger: FINGER_BY_KEY[acc[1]] || '', label: ch
+    };
+  }
+  if (SHIFT_SYMBOLS[ch]) {
+    return { base: SHIFT_SYMBOLS[ch], dead: null, shift: true, finger: FINGER_BY_KEY[SHIFT_SYMBOLS[ch]] || '', label: ch };
+  }
+  return { base: lower, dead: null, shift: isUpper, finger: FINGER_BY_KEY[lower] || '', label: ch };
+}
+function highlightKeyboard(ch) {
+  keyElements.forEach(function (el) { el.classList.remove('next', 'helper'); });
+  if (ch === null || ch === undefined) return;
+  var info = keyInfo(ch);
+  keyElements.forEach(function (el) {
+    var matches = el.dataset.match.split('|');
+    if (matches.indexOf(info.base) !== -1) el.classList.add('next');
+    else if (info.dead && matches.indexOf(info.dead) !== -1) el.classList.add('helper');
+    else if (info.shift && matches.indexOf('Shift') !== -1) el.classList.add('helper');
+  });
+}
+function describeNextKey(ch) {
+  if (ch === null || ch === undefined) return '';
+  var info = keyInfo(ch);
+  var parts = [];
+  if (info.dead) {
+    var deadHow = info.deadShiftBase
+      ? 'segure <kbd>Shift</kbd> e toque <kbd>' + info.deadShiftBase + '</kbd>'
+      : 'toque <kbd>' + info.dead + '</kbd>';
+    parts.push(deadHow + ' (' + info.deadName + ', mínimo direito) e depois <kbd>' +
+      info.base.toUpperCase() + '</kbd>' + (ch !== ch.toLowerCase() ? ' com <kbd>Shift</kbd>' : ''));
+  } else if (ch === ' ') {
+    parts.push('toque <kbd>Espaço</kbd>');
+  } else if (info.shift) {
+    parts.push('segure <kbd>Shift</kbd> com a mão oposta e toque <kbd>' + info.base.toUpperCase() + '</kbd>');
+  } else {
+    parts.push('toque <kbd>' + info.label.toUpperCase() + '</kbd>');
+  }
+  var fingerNote = info.finger ? ' — ' + info.finger : '';
+  if (ch === 'f' || ch === 'j') fingerNote += ' (tecla com relevo da linha base)';
+  return 'Próxima tecla: ' + parts.join('') + fingerNote + '.';
+}
+
+/* ============================================================
+   Renderização
+   ============================================================ */
+function lessonRecord(id) {
+  return store.lessons[id] || { bestAcc: 0, bestWpm: 0, bestXp: 0, stars: 0, attempts: 0 };
+}
+function isUnlocked(id) {
+  return id === 0 || lessonRecord(id - 1).bestAcc >= 90;
+}
+function isCompleted(id) { return lessonRecord(id).bestAcc >= 90; }
+
+function renderProgressPanel() {
+  var xpPerLevel = 200;
+  var level = 1 + Math.floor(store.xp / xpPerLevel);
+  var intoLevel = store.xp % xpPerLevel;
+  els.statLevel.textContent = 'Nível ' + level;
+  els.statXp.textContent = store.xp + ' XP';
+  els.statXpNext.textContent = (xpPerLevel - intoLevel) + ' XP para o nível ' + (level + 1);
+  els.xpFill.style.width = Math.round((intoLevel / xpPerLevel) * 100) + '%';
+
+  els.statStreak.textContent = effectiveStreak() + (effectiveStreak() === 1 ? ' dia' : ' dias');
+
+  var completed = 0;
+  for (var i = 0; i < LESSONS.length; i++) if (isCompleted(i)) completed++;
+  els.statLessons.textContent = completed + '/' + LESSONS.length;
+  var pct = Math.round((completed / LESSONS.length) * 100);
+  els.overallText.textContent = completed + ' de ' + LESSONS.length + ' lições · ' + pct + '%';
+  els.overallFill.style.width = pct + '%';
+  els.overallBar.setAttribute('aria-valuenow', pct);
+
+  els.statBest.textContent = store.bestWpm > 0 ? store.bestWpm : '—';
+  els.statAvgAcc.textContent = store.totalKeys > 0
+    ? Math.round((store.totalCorrectKeys / store.totalKeys) * 100) + '%' : '—';
+}
+
+function renderTrail() {
+  els.trail.innerHTML = '';
+  MODULES.forEach(function (mod, moduleIndex) {
+    var section = document.createElement('div');
+    section.className = 'module';
+    var heading = document.createElement('h3');
+    heading.innerHTML = '';
+    heading.appendChild(document.createTextNode(mod.title));
+    var span = document.createElement('span');
+    span.textContent = mod.name;
+    heading.appendChild(span);
+    section.appendChild(heading);
+
+    LESSONS.forEach(function (l, id) {
+      if (l.module !== moduleIndex) return;
+      var record = lessonRecord(id);
+      var unlocked = isUnlocked(id);
+      var done = isCompleted(id);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lesson-btn' + (done ? ' done' : '') + (!unlocked ? ' locked' : '') +
+        (state && state.lessonId === id ? ' active' : '');
+      btn.disabled = !unlocked;
+      if (state && state.lessonId === id) btn.setAttribute('aria-current', 'true');
+
+      var num = document.createElement('span');
+      num.className = 'lesson-num';
+      num.textContent = done ? '✓' : (id + 1);
+      btn.appendChild(num);
+
+      var meta = document.createElement('span');
+      meta.className = 'lesson-meta';
+      var title = document.createElement('span');
+      title.className = 't';
+      title.textContent = l.title;
+      meta.appendChild(title);
+      var status = document.createElement('span');
+      status.className = 's';
+      if (!unlocked) status.textContent = 'Bloqueada — conclua a anterior com 90%+';
+      else if (done) status.textContent = 'Concluída · recorde ' + record.bestWpm + ' ppm · ' + record.bestAcc + '%';
+      else if (record.attempts > 0) status.textContent = 'Em andamento · melhor precisão ' + record.bestAcc + '% (meta: 90%)';
+      else status.textContent = 'Disponível · meta ' + l.goalWpm + ' ppm';
+      meta.appendChild(document.createElement('br'));
+      meta.appendChild(status);
+      btn.appendChild(meta);
+
+      if (record.stars > 0) {
+        var stars = document.createElement('span');
+        stars.className = 'lesson-stars';
+        stars.textContent = '★★★'.slice(0, record.stars) + '☆☆☆'.slice(0, 3 - record.stars);
+        stars.setAttribute('aria-label', record.stars + ' de 3 estrelas');
+        btn.appendChild(stars);
+      }
+
+      btn.addEventListener('click', function () { loadLesson(id, true); });
+      section.appendChild(btn);
+    });
+    els.trail.appendChild(section);
+  });
+}
+
+function renderLessonHead() {
+  var l = lesson();
+  var mod = MODULES[l.module];
+  els.lessonModule.textContent = mod.name + ' · ' + mod.title;
+  els.lessonTitle.textContent = 'Lição ' + (state.lessonId + 1) + ' — ' + l.title;
+  els.lessonObjective.textContent = l.objective;
+  els.lessonTip.innerHTML = '<strong>Posição dos dedos:</strong> ';
+  els.lessonTip.appendChild(document.createTextNode(l.tip));
+
+  els.lessonChips.innerHTML = '';
+  var chips = [
+    'Meta: ' + l.goalWpm + ' ppm',
+    'Precisão mínima: ' + l.goalAcc + '%',
+    '4 exercícios',
+    lessonTotalChars(l) + ' caracteres'
+  ];
+  if (state.lessonId === LESSONS.length - 1) {
+    var targetMinutes = lessonTotalChars(l) / (l.goalWpm * 5);
+    chips.push('Tempo-alvo: ~' + targetMinutes.toFixed(1).replace('.', ',') + ' min');
+  }
+  chips.forEach(function (text) {
+    var li = document.createElement('li');
+    li.textContent = text;
+    els.lessonChips.appendChild(li);
+  });
+}
+
+function renderTarget() {
+  var target = targetText();
+  els.target.innerHTML = '';
+  for (var i = 0; i < target.length; i++) {
+    var span = document.createElement('span');
+    span.className = 'ch';
+    span.textContent = target[i];
+    if (i < state.charIndex) {
+      span.classList.add(state.typed[i] === target[i] ? 'ok' : 'bad');
+    } else if (i === state.charIndex && !state.finished) {
+      span.classList.add('now');
+    }
+    els.target.appendChild(span);
+  }
+  els.targetDesc.textContent = 'Texto do exercício ' + (state.exerciseIndex + 1) + ' de 4: ' + target;
+
+  var nextChar = (!state.finished && state.charIndex < target.length) ? target[state.charIndex] : null;
+  els.nextHint.innerHTML = state.finished ? '' : describeNextKey(nextChar);
+  highlightKeyboard(nextChar);
+
+  var exPct = target.length ? Math.round((state.charIndex / target.length) * 100) : 0;
+  els.exerciseLabel.textContent = 'Exercício ' + (state.exerciseIndex + 1) + ' de 4';
+  els.exercisePct.textContent = exPct + '% do exercício';
+  els.exerciseFill.style.width = exPct + '%';
+  els.exerciseBar.setAttribute('aria-valuenow', exPct);
+
+  var total = lessonTotalChars(lesson());
+  var doneChars = state.finished ? total : state.completedChars + state.charIndex;
+  var lessonPct = total ? Math.round((doneChars / total) * 100) : 0;
+  els.lessonFill.style.width = lessonPct + '%';
+  els.lessonBar.setAttribute('aria-valuenow', lessonPct);
+  els.lessonBar.setAttribute('aria-label', 'Progresso da lição: ' + lessonPct + '%');
+}
+
+function renderStats() {
+  var m = metrics();
+  els.mWpm.textContent = m.wpm;
+  els.mCpm.textContent = m.cpm;
+  els.mAcc.textContent = m.accuracy + '%';
+  els.mErrors.textContent = m.errors;
+  els.mTime.textContent = formatTime(elapsedMs());
+}
+
+function syncInput() {
+  els.input.value = state.typed.join('');
+}
+
+function renderAll() {
+  renderProgressPanel();
+  renderTrail();
+  renderLessonHead();
+  renderTarget();
+  renderStats();
+  syncInput();
+}
+
+/* ============================================================
+   Fluxo da lição
+   ============================================================ */
+function loadLesson(id, focusInput) {
+  state = freshState(id);
+  els.result.classList.remove('show');
+  els.input.disabled = false;
+  els.notice.textContent = '';
+  updatePauseUI();
+  renderAll();
+  if (focusInput) els.input.focus();
+}
+
+function startTimerIfNeeded() {
+  if (state.started) return;
+  state.started = true;
+  state.runningSince = Date.now();
+}
+function pauseTimer() {
+  if (!state.started || state.finished || state.paused) return;
+  if (state.runningSince !== null) {
+    state.accumulatedMs += Date.now() - state.runningSince;
+    state.runningSince = null;
+  }
+  state.paused = true;
+  updatePauseUI();
+  renderStats();
+}
+function resumeTimer() {
+  if (!state.paused || state.finished) return;
+  state.paused = false;
+  if (state.started) state.runningSince = Date.now();
+  updatePauseUI();
+}
+function updatePauseUI() {
+  var paused = state && state.paused;
+  els.pausedBanner.classList.toggle('show', !!paused);
+  els.pauseLabel.textContent = paused ? 'Continuar' : 'Pausar';
+  els.pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+  els.pauseBtn.disabled = !!(state && state.finished);
+}
+
+function processChar(ch) {
+  if (state.finished || state.paused) return;
+  if (!ch || ch.length !== 1) return;
+  var target = targetText();
+  if (state.charIndex >= target.length) return;
+
+  startTimerIfNeeded();
+  var expected = target[state.charIndex];
+  /* Cada tecla de caractere conta uma única vez para a precisão,
+     mesmo que depois seja corrigida com Backspace. */
+  state.totalKeys++;
+  if (ch === expected) {
+    state.correctKeys++;
+    soundCorrect();
+  } else {
+    state.errorsByKey[expected] = (state.errorsByKey[expected] || 0) + 1;
+    soundError();
+  }
+  state.typed[state.charIndex] = ch;
+  state.charIndex++;
+
+  if (state.charIndex >= target.length) {
+    advanceExercise();
+  } else {
+    renderTarget();
+    renderStats();
+    syncInput();
+  }
+}
+function processBackspace() {
+  if (state.finished || state.paused) return;
+  if (state.charIndex === 0) return;
+  state.charIndex--;
+  state.typed.length = state.charIndex;
+  /* A precisão não muda: o erro já registrado continua contando. */
+  renderTarget();
+  renderStats();
+  syncInput();
+}
+function advanceExercise() {
+  var target = targetText();
+  var correctHere = 0;
+  for (var i = 0; i < target.length; i++) if (state.typed[i] === target[i]) correctHere++;
+  state.completedCorrect += correctHere;
+  state.completedChars += target.length;
+
+  if (state.exerciseIndex >= lesson().exercises.length - 1) {
+    finishLesson();
+    return;
+  }
+  state.exerciseIndex++;
+  state.charIndex = 0;
+  state.typed = [];
+  renderTarget();
+  renderStats();
+  syncInput();
+}
+
+function starsFor(accuracy, wpm, l) {
+  if (accuracy < 90) return 0;
+  if (accuracy >= 95 && wpm >= l.goalWpm) return 3;
+  if (accuracy >= 95 || (accuracy >= 92 && wpm >= Math.round(l.goalWpm * 0.8))) return 2;
+  return 1;
+}
+function todayString(date) {
+  return date.getFullYear() + '-' + (date.getMonth() + 1) + '-' + date.getDate();
+}
+function effectiveStreak() {
+  if (!store.lastPractice) return 0;
+  var today = todayString(new Date());
+  var yesterday = todayString(new Date(Date.now() - 86400000));
+  return (store.lastPractice === today || store.lastPractice === yesterday) ? store.streak : 0;
+}
+function registerPracticeDay() {
+  var today = todayString(new Date());
+  if (store.lastPractice === today) return;
+  var yesterday = todayString(new Date(Date.now() - 86400000));
+  store.streak = store.lastPractice === yesterday ? store.streak + 1 : 1;
+  store.lastPractice = today;
+}
+
+function finishLesson() {
+  /* Congela o cronômetro no instante do último caractere. */
+  if (state.runningSince !== null) {
+    state.accumulatedMs += Date.now() - state.runningSince;
+    state.runningSince = null;
+  }
+  state.finished = true;
+  state.paused = false;
+  updatePauseUI();
+  els.input.disabled = true;
+
+  var l = lesson();
+  var m = metrics();
+  var passed = m.accuracy >= 90;
+  var stars = starsFor(m.accuracy, m.wpm, l);
+  var record = lessonRecord(state.lessonId);
+  var previousBestXp = record.bestXp || 0;
+  var wasCompleted = (record.bestAcc || 0) >= 90;
+
+  /* XP só com precisão >= 90% e sem farming: credita apenas a
+     diferença sobre o melhor XP já obtido nesta lição. */
+  var xpPotential = passed
+    ? Math.round((m.correctChars / 5) * (m.accuracy / 100)) + stars * 15 + 20
+    : 0;
+  var xpGained = Math.max(0, xpPotential - previousBestXp);
+  store.xp += xpGained;
+
+  record.attempts = (record.attempts || 0) + 1;
+  record.bestAcc = Math.max(record.bestAcc || 0, m.accuracy);
+  /* Recorde de velocidade só vale em tentativa aprovada (>= 90%). */
+  if (passed) record.bestWpm = Math.max(record.bestWpm || 0, m.wpm);
+  record.bestXp = Math.max(previousBestXp, xpPotential);
+  record.stars = Math.max(record.stars || 0, stars);
+  store.lessons[state.lessonId] = record;
+
+  store.totalKeys += state.totalKeys;
+  store.totalCorrectKeys += state.correctKeys;
+  if (passed) store.bestWpm = Math.max(store.bestWpm, m.wpm);
+  registerPracticeDay();
+  saveStore();
+
+  renderProgressPanel();
+  renderTrail();
+  renderTarget();
+  renderStats();
+  syncInput();
+  showResult(m, stars, xpPotential, xpGained, passed, wasCompleted);
+  if (passed) soundFinish();
+}
+
+function showResult(m, stars, xpPotential, xpGained, passed, wasCompleted) {
+  var l = lesson();
+  var isLast = state.lessonId === LESSONS.length - 1;
+  var nextUnlocked = !isLast && isUnlocked(state.lessonId + 1);
+
+  els.resultTitle.textContent = passed
+    ? (isLast ? 'Curso concluído — parabéns!' : 'Lição concluída!')
+    : (wasCompleted ? 'Tentativa abaixo da meta' : 'Quase lá — falta precisão');
+  els.resultStars.innerHTML = '';
+  for (var i = 0; i < 3; i++) {
+    var s = document.createElement('span');
+    if (i >= stars) s.className = 'off';
+    s.textContent = i < stars ? '★' : '☆';
+    els.resultStars.appendChild(s);
+  }
+  els.resultStars.setAttribute('aria-label', stars + ' de 3 estrelas');
+
+  if (!passed && wasCompleted) {
+    els.resultMsg.innerHTML = 'Nesta tentativa a precisão foi de <strong>' + m.accuracy + '%</strong>, abaixo dos <strong>90%</strong>. ' +
+      'Seu recorde anterior continua valendo e a próxima lição segue liberada — refaça com calma para melhorar o resultado.';
+  } else if (!passed) {
+    els.resultMsg.innerHTML = 'Sua precisão foi de <strong>' + m.accuracy + '%</strong>. ' +
+      'Para concluir a lição e desbloquear a próxima, é preciso pelo menos <strong>90%</strong>. ' +
+      'Refaça com calma: diminua o ritmo, corrija cada erro e a velocidade vem depois.';
+  } else if (isLast) {
+    els.resultMsg.innerHTML = 'Você completou as 12 lições com <strong>' + m.wpm + ' ppm</strong> e <strong>' +
+      m.accuracy + '%</strong> de precisão no teste final. Mantenha os dez minutos diários para não perder o ritmo.';
+  } else {
+    els.resultMsg.innerHTML = 'Meta da lição: ' + l.goalWpm + ' ppm com ' + l.goalAcc + '%+. ' +
+      'Você fez <strong>' + m.wpm + ' ppm</strong> com <strong>' + m.accuracy + '%</strong> de precisão. ' +
+      (m.wpm >= l.goalWpm ? 'Meta de velocidade atingida — próxima lição liberada!'
+                          : 'Precisão aprovada e próxima lição liberada; a velocidade sobe com a prática.');
+  }
+
+  els.rWpm.textContent = m.wpm;
+  els.rCpm.textContent = m.cpm;
+  els.rAcc.textContent = m.accuracy + '%';
+  els.rTime.textContent = formatTime(elapsedMs());
+
+  if (!passed) {
+    els.rXp.textContent = '+0 XP — o XP é creditado ao atingir 90% de precisão.';
+  } else if (xpGained > 0) {
+    els.rXp.textContent = '+' + xpGained + ' XP · total de ' + store.xp + ' XP';
+  } else {
+    els.rXp.textContent = '+0 XP — você já tinha o XP máximo desta lição (' + xpPotential +
+      ' XP). Melhore o resultado para ganhar a diferença.';
+  }
+
+  var errorEntries = Object.keys(state.errorsByKey)
+    .map(function (key) { return { key: key, count: state.errorsByKey[key] }; })
+    .sort(function (a, b) { return b.count - a.count; })
+    .slice(0, 6);
+  els.rErrorKeys.innerHTML = '';
+  if (errorEntries.length === 0) {
+    var p = document.createElement('p');
+    p.textContent = 'Nenhuma tecla com erro — precisão perfeita nesta tentativa.';
+    els.rErrorKeys.appendChild(p);
+  } else {
+    var ul = document.createElement('ul');
+    errorEntries.forEach(function (entry) {
+      var li = document.createElement('li');
+      li.textContent = (entry.key === ' ' ? 'Espaço' : entry.key.toUpperCase()) + ' × ' + entry.count;
+      ul.appendChild(li);
+    });
+    els.rErrorKeys.appendChild(ul);
+  }
+
+  els.nextLessonBtn.disabled = !nextUnlocked;
+  els.nextLessonBtn.textContent = isLast ? 'Curso concluído' : 'Próxima lição';
+  els.result.classList.add('show');
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  els.result.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+  els.result.focus({ preventScroll: true });
+}
+
+/* Atualiza tempo/velocidade ao vivo a partir dos timestamps
+   (sem deriva de setInterval: o relógio é a fonte da verdade). */
+setInterval(function () {
+  if (state && state.started && !state.finished && !state.paused) renderStats();
+}, 250);
+
+/* ============================================================
+   Entrada de texto — campo real (teclado virtual do celular),
+   sem colar, sem autocorreção.
+   ============================================================ */
+var composing = false;
+els.input.addEventListener('compositionstart', function () { composing = true; });
+els.input.addEventListener('compositionend', function (e) {
+  composing = false;
+  if (e.data) e.data.split('').forEach(processChar);
+});
+
+els.input.addEventListener('beforeinput', function (e) {
+  if (composing || e.isComposing) return;
+  if (e.inputType === 'insertText' && e.data) {
+    e.preventDefault();
+    e.data.split('').forEach(processChar);
+  } else if (e.inputType === 'deleteContentBackward') {
+    e.preventDefault();
+    processBackspace();
+  } else if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop' ||
+             e.inputType === 'insertReplacementText' || e.inputType === 'insertParagraph' ||
+             e.inputType === 'insertLineBreak') {
+    e.preventDefault();
+    if (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop') showPasteNotice();
+  }
+});
+
+/* Fallback para navegadores/automação que alteram o valor sem beforeinput:
+   interpreta a diferença em relação ao texto já sincronizado. */
+els.input.addEventListener('input', function () {
+  if (composing) return;
+  var current = state.typed.join('');
+  var value = els.input.value;
+  if (value === current) return;
+  var prefix = 0;
+  while (prefix < current.length && prefix < value.length && current[prefix] === value[prefix]) prefix++;
+  var deletions = current.length - prefix;
+  var additions = value.slice(prefix);
+  for (var i = 0; i < deletions; i++) processBackspace();
+  additions.split('').forEach(processChar);
+  syncInput();
+});
+
+function showPasteNotice() {
+  els.notice.textContent = 'Colar está desativado: o treino só funciona digitando tecla por tecla.';
+  setTimeout(function () { els.notice.textContent = ''; }, 3500);
+}
+els.input.addEventListener('paste', function (e) { e.preventDefault(); showPasteNotice(); });
+els.input.addEventListener('drop', function (e) { e.preventDefault(); showPasteNotice(); });
+els.input.addEventListener('dragover', function (e) { e.preventDefault(); });
+
+els.input.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (state.paused) resumeTimer(); else pauseTimer();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+  }
+});
+els.input.addEventListener('blur', function () { pauseTimer(); });
+els.input.addEventListener('focus', function () { if (state.paused) resumeTimer(); });
+els.input.addEventListener('pointerdown', function () { if (state.paused) resumeTimer(); });
+
+/* Pausa também ao trocar de aba/janela. */
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) pauseTimer();
+});
+window.addEventListener('blur', function () { pauseTimer(); });
+
+/* ============================================================
+   Controles
+   ============================================================ */
+/* pointerdown com preventDefault mantém o foco no campo,
+   para o blur não pausar antes do clique no botão de pausa. */
+els.pauseBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+els.pauseBtn.addEventListener('click', function () {
+  if (state.finished) return;
+  if (state.paused) { resumeTimer(); els.input.focus(); }
+  else pauseTimer();
+});
+els.restartBtn.addEventListener('click', function () { loadLesson(state.lessonId, true); });
+els.retryBtn.addEventListener('click', function () { loadLesson(state.lessonId, true); });
+els.nextLessonBtn.addEventListener('click', function () {
+  var next = state.lessonId + 1;
+  if (next < LESSONS.length && isUnlocked(next)) loadLesson(next, true);
+});
+
+function applyTheme(theme, save) {
+  document.documentElement.setAttribute('data-theme', theme);
+  els.themeLabel.textContent = theme === 'dark' ? 'Tema claro' : 'Tema escuro';
+  if (save) { store.theme = theme; saveStore(); }
+}
+els.themeBtn.addEventListener('click', function () {
+  var current = document.documentElement.getAttribute('data-theme');
+  applyTheme(current === 'dark' ? 'light' : 'dark', true);
+});
+
+function applySoundUI() {
+  els.soundBtn.setAttribute('aria-pressed', store.sound ? 'true' : 'false');
+  els.soundLabel.textContent = store.sound ? 'Som: ligado' : 'Som: desligado';
+}
+els.soundBtn.addEventListener('click', function () {
+  store.sound = !store.sound;
+  saveStore();
+  applySoundUI();
+  if (store.sound) beep(660, 0.09, 0, 0.04);
+});
+
+function applyKeyboardUI() {
+  els.kbWrap.style.display = store.hideKeyboard ? 'none' : '';
+  els.kbToggle.textContent = store.hideKeyboard ? 'Mostrar teclado' : 'Ocultar teclado';
+  els.kbToggle.setAttribute('aria-expanded', store.hideKeyboard ? 'false' : 'true');
+}
+els.kbToggle.addEventListener('click', function () {
+  store.hideKeyboard = !store.hideKeyboard;
+  saveStore();
+  applyKeyboardUI();
+});
+
+/* Zerar progresso com confirmação em página */
+var lastFocusedBeforeModal = null;
+els.resetBtn.addEventListener('click', function () {
+  lastFocusedBeforeModal = document.activeElement;
+  els.modal.classList.add('show');
+  els.modalCancel.focus();
+});
+function closeModal() {
+  els.modal.classList.remove('show');
+  if (lastFocusedBeforeModal) lastFocusedBeforeModal.focus();
+}
+els.modalCancel.addEventListener('click', closeModal);
+els.modal.addEventListener('click', function (e) { if (e.target === els.modal) closeModal(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && els.modal.classList.contains('show')) closeModal();
+});
+els.modalConfirm.addEventListener('click', function () {
+  var theme = store.theme, sound = store.sound, hideKeyboard = store.hideKeyboard;
+  store = defaultStore();
+  store.theme = theme; store.sound = sound; store.hideKeyboard = hideKeyboard;
+  saveStore();
+  closeModal();
+  loadLesson(0, false);
+});
+
+/* ============================================================
+   Inicialização — retoma na primeira lição não concluída.
+   ============================================================ */
+buildKeyboard();
+applyTheme(document.documentElement.getAttribute('data-theme') || 'light', false);
+applySoundUI();
+applyKeyboardUI();
+(function init() {
+  var startId = 0;
+  for (var i = 0; i < LESSONS.length; i++) {
+    if (isUnlocked(i) && !isCompleted(i)) { startId = i; break; }
+    if (i === LESSONS.length - 1) startId = i;
+  }
+  loadLesson(startId, false);
+})();
+</script>
+</body>
+</html>
